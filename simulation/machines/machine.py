@@ -9,10 +9,12 @@ from simulation.physics._validation import nonnegative
 
 
 class Lifecycle(str, Enum):
-    """Supported F03 machine lifecycle states."""
+    """Primary lifecycle; F04 states are used by the optional fault layer."""
     OFFLINE = "OFFLINE"
     RUNNING = "RUNNING"
     STOPPING = "STOPPING"
+    FAILED = "FAILED"
+    MAINTENANCE = "MAINTENANCE"
 
 
 @dataclass(frozen=True)

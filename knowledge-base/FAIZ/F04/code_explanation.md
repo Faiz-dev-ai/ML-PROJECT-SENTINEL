@@ -1,0 +1,9 @@
+# Source guide
+
+- FaultSpec validates unique nonempty identifiers at registration, kind, severity [0,1], injection seconds and nonnegative progression rate. FaultParameters holds configurable effect coefficients. ProcessParameters holds cycle duration and wear increments.
+- FaultState, FaultEvent and FailureMeasurements are frozen internal ground-truth records. A failure event captures measurements before shutdown and the conditions that triggered it. FaultSnapshot adds process progress, wear, degradation, conditions, maintenance and history around a MachineSnapshot. get_observation omits the hidden fields.
+- FaultMachine._effective_configuration multiplies active fault effects into temporary F02 coefficients and target RPM. _advance_physics calls the inherited pure calculation and then restores the base configuration. No F01/F02 physics equation is copied.
+- FaultMachine._advance validates full-step Euler stability, splits at a configurable absolute-time assessment grid and fault/cycle/maintenance boundaries, progresses active faults, completes cycles and assesses eligible failures. Zero time changes nothing. F02's endpoint/Euler integration is still sensitive to smaller sub-grid steps.
+- FailureRules validates configurable AI4I cutoffs and probabilities. assess_deterministic applies HDF/PWF/OSF only for active machining. TWF/RNF draws occur at completed eligible processes using a per-machine seeded RNG.
+- start_maintenance and _finish_maintenance enforce stopped preconditions, targeted repairs, time duration and event recording. reset restores the initial machine, seeded RNG, scheduled faults, counters and histories.
+- _preview deep-copies the complete candidate; _commit adopts it only after the F03 manager has successfully previewed every machine and its clock. This includes rollback of random draws, fault severity and events on failed steps.
