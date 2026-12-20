@@ -10,4 +10,4 @@
 - Document assumptions and engineering decisions.
 - Maintain project progress documentation.
 - Do not commit, push or merge without explicit authorization.
-- F03 is authorized independently and must remain independent of dataset-specific assumptions. F04–F12 remain locked.
+- F03 is complete and remains independent of dataset-specific assumptions. F04 is ready for separate authorization; do not begin it automatically. F05–F12 remain locked.
