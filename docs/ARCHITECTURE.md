@@ -1,6 +1,6 @@
 # Architecture
 
-F02 is split into completed F02-A mathematical modelling and pending F02-B dataset compatibility/shared ML contracts. F03 must use the generic mathematical inputs and remain independent of dataset-specific fields, encodings and parameter assumptions. Dataset adapters belong to a separately approved boundary; provisional contracts are not requirements for the core engine.
+F02 is split into completed F02-A mathematical modelling and F02-B. F02-B's official AI4I dataset inspection is complete; its nested telemetry and intervention contracts remain provisional pending joint approval. F03 is authorized independently. Its generic simulation engine must not depend on AI4I fields, encodings, sampling rates, product-type wear increments or failure thresholds. Any future dataset adapter belongs at a separately approved boundary.
 
 F02 adds frozen configuration, state, operating inputs and environment in simulation/models. A pure calculate_step returns updated state plus derived step quantities. Generic operating_load, rotational_dynamics and energy helpers reuse F01 math. No persistent loop is implemented. Provisional telemetry/intervention boundaries are Markdown drafts, not runtime APIs. See knowledge-base/FAIZ/F02 for integration order, numerical policies and limitations.
 

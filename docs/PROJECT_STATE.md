@@ -1,6 +1,6 @@
 # Project state
 
-Current: F01 complete. F02-A mathematical modelling complete after audit and successful verification: 282 tests passed, including all 133 unchanged F01 tests. F02-B remains pending Haridhar's dataset and shared contract approval; drafts in contracts/drafts remain provisional. F03 is ready for implementation upon Faiz's separate authorization and must remain independent of dataset-specific assumptions. F04–F12 remain locked. F02-A commit and push are authorized; no merge or F03 implementation is authorized.
+Current: F01 and F02-A complete. F02-B dataset inspection complete using the official AI4I CSV (10,000 rows; reproducible statistics in reports/). F02-B shared telemetry and intervention contracts remain provisional pending Haridhar's confirmation and joint approval. F03 is authorized independently and must remain free of dataset-specific assumptions; no F03 implementation was performed at this checkpoint. F04–F12 remain locked. Faiz authorized committing and pushing this research checkpoint to faiz-systems; no merge into main was authorized.
 
 Historical F01 completion record (F02 was subsequently authorized):
 
