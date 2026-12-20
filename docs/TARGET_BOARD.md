@@ -3,8 +3,9 @@
 | Target | Description | Status |
 |---|---|---|
 | F01 | Simulation fundamentals | Complete; engineering review and 133 tests passed |
-| F02 | Mathematical modelling and shared contracts | Ready; implementation requires authorization |
-| F03 | Core simulation engine | Locked |
+| F02-A | Mathematical modelling | Complete; 282 simulation tests passed |
+| F02-B | Dataset compatibility and shared ML contracts | Pending Haridhar's dataset and joint contract approval |
+| F03 | Core simulation engine | Ready; await Faiz's authorization; dataset independent |
 | F04 | Degradation and fault injection | Locked |
 | F05 | Telemetry and machine states | Locked |
 | F06 | Backend and REST APIs | Locked |
