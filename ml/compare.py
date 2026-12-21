@@ -11,8 +11,8 @@ from dataset import SEED, INPUTS, TARGET, partitions
 from features import pipeline
 
 
-def evaluate(y, scores):
-    predictions = scores >= .5
+def evaluate(y, scores, threshold=.5):
+    predictions = scores >= threshold
     tn, fp, fn, tp = confusion_matrix(y, predictions, labels=[0,1]).ravel()
     precision, recall, f1, _ = precision_recall_fscore_support(
         y, predictions, average='binary', zero_division=0)

@@ -12,11 +12,11 @@ Initial audit found a clean tree, a title-only root README and an empty ml direc
 | H04 | Preprocessing and features | Tested, awaiting review |
 | H05 | Baselines | Evaluated, awaiting review |
 | H06 | Model comparison | Evaluated, awaiting review |
-| H07 | Optimization and calibration | Not started |
-| H08 | Anomaly detection | Not started |
-| H09 | SHAP | Not started |
-| H10 | Inference API | Not started |
+| H07 | Optimization and calibration | [Validation complete](DECISIONS.md), awaiting review |
+| H08 | Anomaly detection | [Validation complete](h08_alerts.csv), monitoring only, awaiting review |
+| H09 | SHAP | [Sample analysis complete](h09_summary.png), review [feature discussion](DECISIONS.md) with Faiz |
+| H10 | Inference API | [Local HTTP tests passed](../H10.md), joint F07 test pending |
 | H11 | Controller | Not started |
 | H12 | Integration and experiments | Not started |
 
-Python 3.14.6 runs inside ml/.venv. Raw UCI files are local and ignored. F05 sample checked. F07 source schemas and live model integration remain unverified. No shared contract approved.
+Python 3.14.6 runs inside ml/.venv. Raw data and the local bundle are ignored. F07 schemas reviewed at 3d97b70. The F05 sample passed local HTTP inference. Joint contract approval and live backend integration remain pending.

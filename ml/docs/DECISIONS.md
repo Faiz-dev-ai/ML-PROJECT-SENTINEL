@@ -1,5 +1,50 @@
 # ML decisions
 
+## 2026-12-21 | H10 monitoring API
+
+Load a versioned Joblib bundle once at startup. Refit H07 and H08 on their existing training partitions and store H09 reference rows locally. Check both pipelines after serialization. Keep ML dependencies separate from Faiz's backend. Use F07 schema 1.0.0, echo correlation and return no intervention. No agreed risk bands exist, so use the permitted unknown value. No simulator or shared schema changes. See [runbook](../H10.md).
+
+## H09 | Open feature discussion with Faiz | 2026-12-21
+
+**No additional inputs required now.** Preserve the six-field contract. No changes approved or requested from the simulator.
+
+| Candidate | Decision for discussion |
+|---|---|
+| Mechanical power (W), angular speed (rad/s), process minus air temperature (K) | Already derived internally. If displayed, compute from matching readings. Avoid duplicate inputs with conflicting values. |
+| Active cutting minutes, completed process cycles, requested load and commanded RPM | Existing operational context could help distinguish changing conditions. Keep outside the classifier until we have matched historical features and labels, timing and reset definitions, and evidence of improvement. Commands after a decision would leak its outcome. |
+| Recent torque variability or temperature slope | Optional history-based features. Need per-machine ordered windows, gap handling and time-based evaluation. AI4I row order alone is insufficient. |
+| Signed contributions, baseline and derived-feature details | Optional explanation outputs only. Agree on a separate detail view or versioned response before sending them. |
+
+Before changing inputs, agree with Faiz on observability before inference, units, cadence, missing data, schema version and backward compatibility. Compare against the six-input baseline on independent scenarios. Exclude hidden simulator faults and failure indicators.
+
+## H09 | Explanation scope
+
+Run `.\.venv\Scripts\python explain.py` from ml. Refit H07's 300-tree isotonic forest on training data. Exact enumeration in NumPy avoids a new dependency and explains the calibrated pipeline, including recomputed engineered features. TreeExplainer on the underlying forest alone would explain a different score. Exactness applies to the chosen 32-row background. Mixing correlated inputs can produce unlikely combinations. Investigate background sensitivity before operational use.
+
+The [F07 schema at 3d97b70](https://github.com/Faiz-dev-ai/ML-PROJECT-SENTINEL/blob/3d97b7032d0cd2244357f07cb20216e1e1b2753f/backend/intelligence/schemas.py) permits up to six distinct original names. Rank nonzero effects by absolute size, including protective effects. Keep signs and numbers local. Only f07_fragment belongs inside Prediction. This is not a complete response. Benchmark 2,048 hybrid evaluations per observation against the backend timeout in H10.
+
+## 2026-12-21 | H08 independent anomaly monitoring
+
+From ml run `.\.venv\Scripts\python anomaly.py` and `.\.venv\Scripts\python -m pytest -q`. Use seed 42, 200 trees and 256 observations per tree. Fit on 5,600 unlabeled training observations, including possible faults. Use the remaining 1,400 to estimate a high score quantile. No failure labels enter fitting or cutoff selection. The final test set remains reserved.
+
+Validate all six inputs but score only five numeric signals plus temperature gap and mechanical power. Avoid counting RPM twice via angular speed or isolating rare product grades because of category frequency. This can miss grade-specific anomalies. Inspect [grade breakdowns](h08_alerts.csv) cautiously given only 117 H validation rows.
+
+Provisional 1% reference budget, independent of H07. With strict greater-than and the higher empirical quantile this allows up to 13 of 1,400 calibration points. Actual validation volume can differ. At 0.5%, 1% and 2% settings, respectively, 12, 17 and 32 of 1,500 rows triggered. Failure overlap was 6, 7 and 10. No verified anomaly labels exist. Do not interpret these as anomaly accuracy.
+
+Seeded torque permutation preserved individual ranges but broke pairings. Forest alerts fell from 17 to 10. A diagnostic outside the central 99% training power interval (3560.82–9115.67 W) rose from 12 to 179. The forest alone is unreliable for this shift. Keep the power comparison as a sensitivity experiment, separate from alert outputs and safety limits. Validate against simulator scenarios before operational use.
+
+## H07 | Provisional operating point
+
+Run `.\.venv\Scripts\python optimize.py` from ml after H02 setup and requirements installation. Run `.\.venv\Scripts\python -m pytest -q` to verify. No model artifact is saved.
+
+1. [Five-fold results](h07_cv.csv). Search the full small grid on 7,000 training rows with shuffled stratified folds, seed 42. Each fold refits preprocessing. Compare leaf size and class weighting for 300-tree forests, depth and positive weighting for 200-round XGBoost. The original unweighted settings led each family. Forest mean AP 0.8764 (fold SD 0.0398) vs XGBoost 0.8701. The lead is small. Forest training AP 1.0 suggests overfitting. Leaf size 3 nearly tied at 0.8762.
+2. [Calibration](h07_calibration.csv). Fit sigmoid and isotonic mappings to out-of-fold training scores for the selected configuration. Refit the underlying classifier on all training rows. On 1,500 validation rows isotonic gave lowest Brier loss (0.01082 vs raw 0.0111 and sigmoid 0.0113). Prefer isotonic provisionally for score quality despite AP declining from 0.8302 to 0.8156. Check [bin counts](h07_reliability.csv) alongside the diagram. Sparse bins are uncertain.
+3. [Thresholds](h07_thresholds.csv). Maximize F1 over 0.05 to 0.95 in 0.05 steps, preferring recall then higher threshold on ties. No operating costs agreed. At 0.25 the calibrated classifier finds 39 of 51 failures with 8 false alarms. At 0.50 it finds 35 with 3 false alarms. This cutoff classifies a reading only. Controller rules remain separate.
+
+![Validation reliability by score bin](h07_reliability.png)
+
+Validation influenced calibration and cutoff selection and was used in H06. Metrics may be optimistic. Freeze choices before one final held-out evaluation. Simulator transfer and operational thresholds remain unverified.
+
 ## 2026-12-21 | H03–H06
 
 Use stratified seed 42 partitions and training-only EDA. Preserve rare extremes. Fit preprocessing inside each pipeline, scale logistic inputs only and derive power, angular velocity and temperature gap from observable signals. Compare unweighted candidates at 0.5 using average precision as the primary ranking metric. Random Forest leads provisionally. Keep XGBoost for its higher recall. See [validation trade-offs](../H03-H06.md). Reserve the test set for a frozen selection.

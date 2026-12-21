@@ -1,0 +1,31 @@
+{
+  "validation_index": 847,
+  "features": {
+    "product_type": "L",
+    "air_temperature": 296.4,
+    "process_temperature": 307.4,
+    "rotational_speed": 2833,
+    "torque": 5.6,
+    "tool_wear": 213
+  },
+  "baseline": 0.035974484360507195,
+  "model_score": 1.0,
+  "contributions": {
+    "product_type": 0.00202118049333898,
+    "air_temperature": -0.008041956246809829,
+    "process_temperature": 0.019526994652586623,
+    "rotational_speed": 0.43006933361720756,
+    "torque": 0.4739729150859321,
+    "tool_wear": 0.046477048037237303
+  },
+  "f07_fragment": {
+    "contributing_features": [
+      "torque",
+      "rotational_speed",
+      "tool_wear",
+      "process_temperature",
+      "air_temperature",
+      "product_type"
+    ]
+  }
+}

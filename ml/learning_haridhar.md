@@ -320,3 +320,205 @@ Why prioritize average precision? It focuses on retrieving rare positives while 
 
 - [x] Implement and run the module.
 - [ ] Explain the results and approve after review.
+
+## Module H07 — Optimization and Calibration
+
+### 1. What we are building
+
+A repeatable way to select a model, adjust its scores and choose a classification cutoff.
+
+### 2. Why we need it
+
+A model may rank failures well yet give unreliable scores. A default cutoff may miss too many failures.
+
+### 3. Important concepts I must understand
+
+Cross-validation, bias and variance, hyperparameters, calibration, Brier loss and threshold selection.
+
+### 4. Concept explanations
+
+Five-fold cross-validation trains on four parts and scores the fifth, rotating until every row has been held out once. Stratification preserves the approximate positive fraction. Hyperparameters such as leaf size are set before fitting. Large leaves can miss patterns (bias), while tiny leaves may memorize noise and change across samples (variance). Perfect training AP with weaker held-out AP warns of overfitting.
+
+For calibrated scores near 0.7, roughly seven in ten similar observations should be positive. Reliability diagrams plot observed frequency against mean score. Sigmoid calibration (Platt scaling) fits a smooth S curve. Isotonic regression learns nondecreasing steps, which can tie scores or overfit scarce positives. Both mappings use held-out training predictions. Brier loss averages (score − label)². A score of 0.7 on a positive contributes 0.09. Lower loss alone cannot guarantee calibration.
+
+### 5. Technologies and libraries used
+
+Scikit-learn GridSearchCV compares all eight configurations. CalibratedClassifierCV fits score mappings. Matplotlib plots reliability.
+
+### 6. Important implementation decisions
+
+Select by fold average precision, then validation Brier loss, then validation F1. See [trade-offs](docs/DECISIONS.md). Keep test rows isolated.
+
+### 7. Implementation notes
+
+optimize.py runs tune, reliability and thresholds. compare.evaluate defaults to 0.5 for H06 compatibility.
+
+### 8. Testing and verification
+
+python optimize.py completed 40 search fits plus refits and calibration. python -m pytest -q passed 15 tests and 4 subtests including threshold equality, tie breaking and bin endpoints.
+
+### 9. My learning status
+
+Implemented and explained. Personal review pending.
+
+### 10. Interview preparation
+
+Why does lowering the cutoff leave ranking unchanged? It changes only the class decision. In validation 0.25 caught four more failures than 0.50 after calibration, adding five false alarms. Which cost matters more in our simulation?
+
+### 11. Completion checklist
+
+- [x] Compare models, calibration and thresholds.
+- [ ] Explain the trade-off and approve the provisional choice.
+
+## Module H08 — Anomaly Detection
+
+2026-12-21
+
+### 1. What we are building
+
+An independent Isolation Forest that returns anomaly_score and is_anomaly for each reading.
+
+### 2. Why we need it
+
+A new operating pattern can be unusual even when the supervised classifier sees no familiar failure.
+
+### 3. Important concepts I must understand
+
+Unsupervised learning, isolation depth, score direction, contamination, threshold selection and false alarms.
+
+### 4. Concept explanations
+
+Each tree chooses random signals and random split points. Imagine torque readings 39, 40, 41 and 76. A split at 55 isolates 76 immediately. Typical points often need more splits. Shorter average paths generally mean greater isolation. The implementation negates sklearn score_samples so larger values mean more unusual. A score of 0.61 does not mean 61% failure risk.
+
+Contamination describes the assumed share of atypical observations. We do not know it. Instead we set an illustrative alert budget on separate reference scores. A higher budget lowers the cutoff and can increase unnecessary reviews. A healthy unusual row may be a genuine anomaly.
+
+### 5. Technologies and libraries used
+
+Scikit-learn builds randomized trees, NumPy estimates quantiles and Pandas groups validation results by grade.
+
+### 6. Important implementation decisions
+
+No failure labels in fitting. Use a separate cutoff and avoid combining anomaly scores with H07 probabilities. See [limitations and stress test](docs/DECISIONS.md).
+
+### 7. Implementation notes
+
+In anomaly.py, fit_detector splits training features, cutoff chooses the score limit and detect preserves row indices. Use detect instead of the forest's default predict because our threshold is external.
+
+### 8. Testing and verification
+
+python anomaly.py flagged 17 validation rows at the 1% setting. Seven carried failure labels and ten did not. Forty-four failures went unflagged. Shuffled torque exposed weak sensitivity to changed signal relationships. python -m pytest -q passed 17 tests and four subtests including score direction, cutoff ties and leakage checks.
+
+### 9. My learning status
+
+Implemented and explained. Personal review pending.
+
+### 10. Interview preparation
+
+Why can't we call the ten negative-labelled alerts false anomalies? Failure labels measure a different outcome. We need independently verified abnormal events to assess anomaly precision.
+
+### 11. Completion checklist
+
+- [x] Implement, test and evaluate the independent detector.
+- [ ] Explain the torque experiment and review the monitoring-only recommendation.
+
+## Module H09 — Explainable AI with SHAP
+
+2026-12-21
+
+### 1. What we are building
+
+Explain a single calibrated failure score and summarize influences across a validation sample.
+
+### 2. Why we need it
+
+Faiz's dashboard accepts original feature names. Operators need to distinguish influential measurements from proven physical causes.
+
+### 3. Important concepts I must understand
+
+Shapley values, background observations, additivity, local explanations and global importance.
+
+### 4. Concept explanations
+
+For each subset of known fields, fill missing fields from reference observations and average the scores. A feature's Shapley value averages the change when it joins a subset, weighting subsets as if all feature orderings were equally likely. Six fields give 64 subsets. If two fields contribute only together and add 0.5, each gets 0.25 in the symmetric case.
+
+Baseline plus signed contributions equals the model score. A negative value lowers that score relative to the reference. Mean absolute contributions summarize typical magnitude without opposite signs cancelling. They cannot tell us what will happen if a machine setting changes.
+
+### 5. Technologies and libraries used
+
+NumPy enumerates subsets, pandas preserves input names and Matplotlib plots effects. This implementation computes SHAP without installing the shap package.
+
+### 6. Important implementation decisions
+
+Explain the full calibrated pipeline on the six original fields. See [feature discussion and caveats](docs/DECISIONS.md).
+
+### 7. Implementation notes
+
+explain.py uses shap_values for contributions and wire_fields for the F07 fragment. Review [global results](docs/h09_global.csv), [local example](docs/h09_local.json), [summary](docs/h09_summary.png) and [waterfall](docs/h09_waterfall.png).
+
+### 8. Testing and verification
+
+python explain.py used 32 training references and 128 seeded validation observations. Maximum reconstruction error was 1.11e-16. python -m pytest -q passed 19 tests and 4 subtests including interaction splitting and output names. Live API integration remains pending.
+
+### 9. My learning status
+
+Implemented and explained. Personal review pending.
+
+### 10. Interview preparation
+
+Why does torque lead the sample? Its mean absolute effect was largest (0.06372). This ranking depends on the reference and sample. In the highest-scoring example torque was low (5.6 Nm) yet raised the score by 0.474. A positive contribution does not imply a high reading.
+
+### 11. Completion checklist
+
+- [x] Generate global and local explanations and check additivity.
+- [x] Limit the response fragment to original names.
+- [ ] Review the waterfall and discuss optional fields with Faiz.
+
+## Module H10 — Model deployment and inference API
+
+2026-12-21
+
+### 1. What we are building
+
+A local HTTP service connecting F07 telemetry to the classifier, anomaly detector and explanations.
+
+### 2. Why we need it
+
+Faiz can request predictions without installing our training stack or repeating preprocessing.
+
+### 3. Important concepts I must understand
+
+Serialization, service startup, HTTP methods, JSON validation, correlation and error handling.
+
+### 4. Concept explanations
+
+Serialization saves learned parameters and preprocessing together. Loading once avoids disk work on each call. GET reads service information. POST sends a JSON observation for inference. A schema checks types and required fields before prediction. Correlation lets the backend reject a result belonging to an older machine state. Matching IDs alone cannot establish freshness.
+
+### 5. Technologies and libraries used
+
+Joblib stores trusted Python objects. FastAPI routes requests, Pydantic validates fields, Uvicorn serves HTTP and HTTPX exercises it in tests.
+
+### 6. Important implementation decisions
+
+Fail startup without the model. Reject bad requests with 422 and return 503 for failed inference. Never substitute a normal score. Leave intervention null and risk unknown pending joint decisions.
+
+### 7. Implementation notes
+
+bundle.py builds the versioned file. api.py loads it and maps the five numeric readings and product type to the pipelines. See [startup and example](H10.md).
+
+### 8. Testing and verification
+
+python bundle.py checked saved versus original predictions. python -m pytest -q -s passed 27 tests and four subtests. Ten sequential local calls took about 170–200 ms each. The actual F07 backend has not been connected.
+
+### 9. My learning status
+
+Implemented and tested locally. Personal review pending.
+
+### 10. Interview preparation
+
+Why keep schema and model versions separate? A retrained estimator can change predictions while the JSON format stays the same.
+
+### 11. Completion checklist
+
+- [x] Save and reload fitted pipelines and test real HTTP requests.
+- [x] Verify invalid input and inference error handling.
+- [ ] Review predictions and confirm interoperability with Faiz.

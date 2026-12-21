@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "correlation": {
+    "request_id": "request_001", "machine_id": "affected", "sample_id": "sample_001",
+    "simulation_time": 6.0, "generation": "generation_001", "state_revision": 1
+  },
+  "telemetry": {
+    "schema_version": "1.0.0", "machine_id": "affected", "simulation_time": 6.0,
+    "features": {
+      "air_temperature": 298.0, "process_temperature": 310.21352961213717,
+      "rotational_speed": 1425.3193974482042, "torque": 52.603125000000006,
+      "tool_wear": 6.0, "product_type": "L"
+    }
+  }
+}
