@@ -9,10 +9,13 @@ from starlette.exceptions import HTTPException
 from backend.config import Settings
 from backend.api.routes import router
 from backend.api.intelligence import router as intelligence_router
+from backend.api.realtime import router as realtime_router
 from backend.intelligence.client import HTTPIntelligenceClient, IntelligenceClient
 from backend.intelligence.service import IntegrationService
 from backend.schemas import ErrorResponse
 from backend.services.simulation import SimulationService, ServiceError
+from backend.realtime.history import HistoryError, HistoryStore
+from backend.realtime.playback import Playback
 
 
 def create_app(
@@ -23,23 +26,31 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app):
-        app.state.simulation = SimulationService(settings)
+        history = HistoryStore(settings.history_database)
         try:
-            client = None
-            if intelligence_client_factory is not None:
-                client = intelligence_client_factory()
-            elif settings.intelligence.base_url is not None:
-                client = HTTPIntelligenceClient(settings.intelligence)
-            integration = IntegrationService(app.state.simulation, settings.intelligence, client)
-            app.state.intelligence = integration
+            simulation = app.state.simulation = SimulationService(settings, history)
             try:
-                yield
+                client = None
+                if intelligence_client_factory is not None:
+                    client = intelligence_client_factory()
+                elif settings.intelligence.base_url is not None:
+                    client = HTTPIntelligenceClient(settings.intelligence)
+                integration = app.state.intelligence = IntegrationService(simulation, settings.intelligence, client)
+                try:
+                    player = app.state.playback = Playback(simulation, integration, settings)
+                    try:
+                        yield
+                    finally:
+                        app.state.playback = None
+                        await player.close()
+                finally:
+                    app.state.intelligence = None
+                    integration.close()
             finally:
-                app.state.intelligence = None
-                integration.close()
+                simulation.close()
+                app.state.simulation = None
         finally:
-            app.state.simulation.close()
-            app.state.simulation = None
+            history.close()
 
     app = FastAPI(title="SENTINEL development API", version="1.0.0", lifespan=lifespan)
     app.add_middleware(
@@ -55,6 +66,11 @@ def create_app(
     @app.exception_handler(ServiceError)
     async def service_error(request, exc):
         return error(exc.status, exc.code, exc.message)
+
+    @app.exception_handler(HistoryError)
+    async def history_error(request, exc):
+        logging.getLogger(__name__).error("History operation failed", exc_info=exc)
+        return error(503, "history_unavailable", "History storage is unavailable")
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
@@ -72,5 +88,8 @@ def create_app(
     app.include_router(router, responses={code: {"model": ErrorResponse} for code in (400, 404, 409, 422, 500, 503)})
     app.include_router(intelligence_router, responses={
         code: {"model": ErrorResponse} for code in (403, 404, 409, 422, 500, 502, 503, 504)
+    })
+    app.include_router(realtime_router, responses={
+        code: {"model": ErrorResponse} for code in (409, 422, 500, 503)
     })
     return app

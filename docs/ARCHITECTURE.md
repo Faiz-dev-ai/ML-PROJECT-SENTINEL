@@ -1,5 +1,7 @@
 # Architecture
 
+F08 adds SQLite run, generation and record history at the F06 transaction boundary. The app lifespan owns one monotonic playback task and a bounded F07 inference window. A WebSocket sends coherent snapshots and bounded history deltas, with resync available through the history cursor. The live simulation remains process-local and starts fresh on restart.
+
 F07-A adds an explicit inference cycle around F06 and F05. A lifespan-owned HTTPX client submits the provisional telemetry envelope outside the simulation lock. The integration service validates the result and rechecks sample, generation, revision, mode and command constraints under the same lock that guards F06 operations. The existing backend transaction executes authorized simulator commands. Bounded prediction and intervention histories preserve provenance and outcomes. F07-B live ML integration remains pending.
 
 F06 adds backend/main.py, config.py, schemas.py, api routes and dependencies, and a simulation application service. Lifespan owns each application's manager, sampler and cache. A lock and candidate-state transactions protect explicit commands and coherent reads. GET telemetry returns cached F05 data. The development server uses one process and explicit stepping.
@@ -16,4 +18,4 @@ F02 adds frozen configuration, state, operating inputs and environment in simula
 
 F01 consists of stateless standard-library functions in simulation/physics. Mechanics handles magnitudes; thermal handles a lumped energy balance; degradation accumulates usage. A small private validation module shares scalar checks. Pytest tests live in tests/simulation. Visualization has no dependency within the physics layer.
 
-Storage, frontend and ML integration remain future targets. Faiz owns simulation, backend and frontend. Haridhar owns ML and control. Both must approve shared contracts.
+Frontend and live ML integration remain future targets. Faiz owns simulation, backend and frontend. Haridhar owns ML and control. Both must approve shared contracts.

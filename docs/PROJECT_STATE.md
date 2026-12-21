@@ -1,5 +1,7 @@
 # Project state
 
+F08 is complete after engineering audit. SQLite retains runs, generations, telemetry and audit records. Playback and optional scheduled inference share the simulator's transaction and freshness checks. The development WebSocket streams current state and durable records. All 460 tests pass, including 445 pre-F08 cases; three additional tests cover unknown schema versions, atomic two-machine storage rollback and reset during scheduled inference. A loopback demonstration verified live updates, pause and resume, database restart and clean shutdown. F02-B joint approval and F07-B live integration remain pending. F09 is ready for separate authorization; F10–F12 remain locked.
+
 F07-A, Faiz's integration infrastructure, is complete. The full suite passed 445 tests, including all 392 pre-F07 cases. The labeled fixture demo verified monitoring, authorized load reduction, torque response, command rejection, timeout handling and reset invalidation. F07-B live integration with Haridhar and F02-B final joint contract approval remain pending. F08 is ready for separate authorization. F09–F12 remain locked.
 
 F06 backend finalization is complete. Verification passed 392 tests including all 361 simulation regressions. A fresh pinned installation passed pip check, and the local Uvicorn demonstration passed with clean shutdown. F02-B joint contract approval remains pending. F07 is ready for separate authorization. F08–F12 remain locked.

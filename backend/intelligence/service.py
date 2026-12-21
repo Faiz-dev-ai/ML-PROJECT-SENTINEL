@@ -7,7 +7,8 @@ from uuid import uuid4
 from pydantic import ValidationError
 
 from backend.config import IntelligenceSettings
-from backend.services.simulation import ServiceError, SimulationService
+from backend.realtime.history import HistoryError, Record
+from backend.services.simulation import InferenceSnapshot, ServiceError, SimulationService
 from .client import IntelligenceClient, IntelligenceError
 from .safety import execute_command, rejection_reason
 from .schemas import (
@@ -72,12 +73,17 @@ class IntegrationService:
             return [record for record in reversed(self._interventions)
                     if record.correlation.machine_id == machine_id]
 
-    def infer(self, machine_id: str) -> PredictionRecord:
+    def infer(self, machine_id: str, *, expected: InferenceSnapshot | None = None,
+              permit=None) -> PredictionRecord:
         with self._simulation.integration_guard():
             if self._client is None:
                 self._simulation.read(machine_id)
                 raise ServiceError(503, "service_unconfigured", "Intelligence service is not configured")
             snapshot = self._simulation.inference_snapshot(machine_id)
+            if (expected is not None and (snapshot.sample_id != expected.sample_id
+                                         or snapshot.revision != expected.revision)
+                or permit is not None and not permit()):
+                raise ServiceError(409, "stale_telemetry", "Scheduled sample is no longer current")
             mode_revision = self._mode_revision
             started = monotonic()
             request = InferenceRequest(
@@ -103,22 +109,38 @@ class IntegrationService:
         with self._simulation.integration_guard():
             self._availability, self._last_error = "available", None
             current = self._simulation.is_current(snapshot)
-            fresh = current and monotonic() - started <= self._settings.max_response_age
+            fresh = (current and monotonic() - started <= self._settings.max_response_age
+                     and (permit is None or permit()))
             disposition = "accepted"
             if not fresh:
                 disposition = "stale_response"
             elif not prediction.prediction_valid:
                 disposition = "invalid_prediction"
 
-            intervention = None
-            if prediction.intervention is not None:
-                intervention = self._intervention(prediction, snapshot, disposition, mode_revision)
-
-            record = PredictionRecord(
-                prediction=prediction, provenance=self._client.provenance,
-                compatibility_warnings=snapshot.sample.compatibility.warnings,
-                disposition=disposition, intervention=intervention,
-            )
+            intervention, processed_key = None, None
+            with self._simulation.recording_transaction():
+                if prediction.intervention is not None:
+                    intervention, processed_key = self._intervention(
+                        prediction, snapshot, disposition, mode_revision
+                    )
+                record = PredictionRecord(
+                    prediction=prediction, provenance=self._client.provenance,
+                    compatibility_warnings=snapshot.sample.compatibility.warnings,
+                    disposition=disposition, intervention=intervention,
+                )
+                history = self._simulation.history
+                if history is not None:
+                    correlation = prediction.correlation
+                    rows = [Record(correlation.generation, machine_id, "prediction", correlation.request_id,
+                                   correlation.simulation_time, record.model_dump(mode="json"))]
+                    if intervention is not None:
+                        rows.append(Record(correlation.generation, machine_id, "intervention", correlation.request_id,
+                                           correlation.simulation_time, intervention.model_dump(mode="json")))
+                    history.append(rows)
+            if processed_key is not None:
+                self._processed.add(processed_key)
+            if intervention is not None:
+                self._interventions.append(intervention)
             self._predictions.append(record)
             return record
 
@@ -135,6 +157,7 @@ class IntegrationService:
         authorized = False
         applied_state = None
         outcome = "rejected"
+        processed_key = None
         if correlation.generation == generation and key in self._processed:
             reason = "duplicate_command"
         elif disposition == "stale_response":
@@ -143,7 +166,7 @@ class IntegrationService:
             reason = "command_ledger_full"
         else:
             # Retain command IDs independently of the rolling diagnostic history.
-            self._processed.add(key)
+            processed_key = key
             if disposition != "accepted":
                 reason = disposition
             elif mode_revision != self._mode_revision:
@@ -161,6 +184,8 @@ class IntegrationService:
                         )
                     except ServiceError as error:
                         outcome, reason = "failed", error.code
+                    except HistoryError:
+                        raise
                     except Exception:
                         logging.getLogger(__name__).exception("Intervention execution failed")
                         outcome, reason = "failed", "internal_error"
@@ -171,8 +196,7 @@ class IntegrationService:
             authorized=authorized, outcome=outcome, reason=reason,
             applied_state=applied_state,
         )
-        self._interventions.append(record)
-        return record
+        return record, processed_key
 
     def close(self):
         if self._client is not None:

@@ -1,6 +1,7 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends
 from backend.api.dependencies import service
+from backend.api.realtime import Player
 from backend.schemas import (
     Identifier, StepRequest, ControlsRequest, FaultRequest, MaintenanceRequest,
     SimulationView, MachineView, TelemetryView, HealthResponse,
@@ -25,15 +26,15 @@ def simulation(app: Service):
 
 
 @router.post("/api/v1/simulation/step", response_model=SimulationView)
-def step(request: StepRequest, app: Service):
+def step(request: StepRequest, player: Player):
     """Advance all machines atomically and sample telemetry when due."""
-    return app.execute("step", request=request)
+    return player.manual_step(request)
 
 
 @router.post("/api/v1/simulation/reset", response_model=SimulationView)
-def reset(app: Service):
+def reset(player: Player):
     """Reset physics, clock and sensor streams. Injected fault schedules replay."""
-    return app.execute("reset")
+    return player.reset()
 
 
 @router.get("/api/v1/machines", response_model=list[MachineView])

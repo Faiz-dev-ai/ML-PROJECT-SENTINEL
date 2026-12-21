@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from threading import RLock
 from uuid import uuid4
 from backend.schemas import MachineView, SimulationView, TelemetryView
+from backend.realtime.history import HistoryStore, Record
 from simulation.engine.manager import SimulationManager
 from simulation.faults.fault_engine import FaultMachine
 from simulation.faults.definitions import ProcessParameters, FaultKind, FaultSpec
@@ -41,7 +42,7 @@ def build_factory(settings):
 
 
 class SimulationService:
-    def __init__(self, settings):
+    def __init__(self, settings, history: HistoryStore | None = None):
         self.settings = settings
         self._lock = RLock()
         self._manager = build_factory(settings)
@@ -52,6 +53,58 @@ class SimulationService:
         self._revision = 0
         self._sample_revision = 0
         self._closed = False
+        self.history = history
+        if history is not None:
+            with history.transaction():
+                history.add_generation(self.generation, "startup")
+                history.append(self._telemetry_records(self.generation, self._cache))
+
+    @staticmethod
+    def _telemetry_records(generation, cache):
+        for machine_id, sample in cache.items():
+            timestamp = sample.payload.simulation_time
+            yield Record(generation, machine_id, "telemetry", timestamp.hex(), timestamp, {
+                "telemetry": sample.payload.model_dump(mode="json"),
+                "operational": sample.operational.model_dump(mode="json"),
+            })
+
+    def _event_records(self, generation, manager, operation, identifier, request):
+        visible = {"FAILURE", "FAILURE_CONDITION", "FAULT_INJECTED", "MAINTENANCE_STARTED",
+                   "MAINTENANCE_COMPLETED", "RECOVERED", "TOOL_REPLACEMENT_DUE"}
+        for machine_id, snapshot in manager.snapshots().items():
+            offset = 0 if operation == "reset" else len(self._manager.get_machine(machine_id).get_state().events)
+            for index, event in enumerate(snapshot.events[offset:], offset):
+                if event.event_type in visible:
+                    payload = {"type": event.event_type}
+                    if event.event_type.startswith("MAINTENANCE_"):
+                        payload["maintenance_kind"] = event.details
+                    yield Record(generation, machine_id, "event", f"event:{index}", event.simulation_time, payload)
+        if operation == "faults":
+            yield Record(generation, identifier, "event", f"scheduled:{request.fault_id}", manager.elapsed_seconds,
+                         {"type": "FAULT_SCHEDULED", "injection_time": request.injection_time})
+
+    @contextmanager
+    def recording_transaction(self):
+        """Commit an F07 outcome and any simulator change in one SQLite transaction."""
+        with self.integration_guard():
+            if self.history is None:
+                yield
+                return
+            checkpoint = (self._manager, self._telemetry, self._cache, self.generation,
+                          self._revision, self._sample_revision)
+            try:
+                with self.history.transaction():
+                    yield
+            except BaseException:
+                (self._manager, self._telemetry, self._cache, self.generation,
+                 self._revision, self._sample_revision) = checkpoint
+                raise
+
+    def observable_flags(self, identifier):
+        with self.integration_guard():
+            snapshot = self._machine(self._manager, identifier).get_state()
+            return (any(fault.status.value == "ACTIVE" for fault in snapshot.faults),
+                    snapshot.maintenance is not None)
 
     @contextmanager
     def integration_guard(self):
@@ -171,8 +224,17 @@ class SimulationService:
             # Response errors are internal failures and leave the candidate uncommitted.
             result = self._snapshot(manager) if identifier is None else self._view(machine)
             result.model_dump_json()
-            if operation == "reset":
-                self.generation = uuid4().hex
+            generation = uuid4().hex if operation == "reset" else self.generation
+            if self.history is not None:
+                with self.history.transaction():
+                    if operation == "reset":
+                        self.history.add_generation(generation, "reset")
+                    samples = {key: value for key, value in cache.items()
+                               if operation == "reset" or value.payload.simulation_time !=
+                               self._cache[key].payload.simulation_time}
+                    self.history.append(self._telemetry_records(generation, samples))
+                    self.history.append(self._event_records(generation, manager, operation, identifier, request))
+            self.generation = generation
             self._revision += 1
             if operation == "reset" or (
                 operation == "step" and manager.elapsed_seconds != self._manager.elapsed_seconds

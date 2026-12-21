@@ -52,6 +52,11 @@ class Settings(BaseModel):
     max_step_seconds: float = Field(default=60.0, gt=0, le=400, allow_inf_nan=False)
     cors_origins: tuple[str, ...] = ("http://localhost:5173",)
     intelligence: IntelligenceSettings = Field(default_factory=IntelligenceSettings)
+    history_database: str = Field(default=":memory:", min_length=1)
+    playback_step: float = Field(default=1.0, ge=.01, le=400)
+    scheduled_inference: bool = False
+    inference_interval: float = Field(default=1.0, ge=.01, le=3600)
+    inference_window: float = Field(default=.75, gt=0, le=10)
 
     @field_validator("cors_origins")
     @classmethod
@@ -79,4 +84,9 @@ class Settings(BaseModel):
             max_step_seconds=float(os.getenv("SENTINEL_MAX_STEP_SECONDS", "60")),
             cors_origins=json.loads(os.getenv("SENTINEL_CORS_ORIGINS", '["http://localhost:5173"]')),
             intelligence=IntelligenceSettings.model_validate_json(os.getenv("SENTINEL_INTELLIGENCE", "{}")),
+            history_database=os.getenv("SENTINEL_HISTORY_DATABASE", ".sentinel/history.sqlite3"),
+            playback_step=float(os.getenv("SENTINEL_PLAYBACK_STEP", "1")),
+            scheduled_inference=json.loads(os.getenv("SENTINEL_SCHEDULED_INFERENCE", "false")),
+            inference_interval=float(os.getenv("SENTINEL_INFERENCE_INTERVAL", "1")),
+            inference_window=float(os.getenv("SENTINEL_INFERENCE_WINDOW", ".75")),
         )
