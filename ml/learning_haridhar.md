@@ -571,3 +571,13 @@ Why can the controller miss a failure despite accurate classification? The simul
 
 - [x] Test state transitions and F07 proposal output locally.
 - [ ] Review settings, timing and command acknowledgement with Faiz.
+
+### Pre-H12 exercise | 2026-12-21
+
+Weighted forest follow-up. Raising the cutoff from 0.15 to 0.33 reduced Kaggle audit false positives from 440 to 221 but increased misses from 183 to 231. F1 rose because precision gained enough to offset lower recall. Which errors would cost more in each simulation scenario?
+
+Final [holdout comparison](docs/HOLDOUT.md) is complete. Weighted XGBoost had three fewer errors in 1,500 observations. The paired F1 interval includes zero. Explain why an observed lead can still be uncertain and why we need fresh simulator trials before changing the controller.
+
+[Five-method follow-up](docs/FIVE_METHODS.md). Equal source weights prevent the larger dataset from dominating the loss. Why can't we claim the 0.15 result as final? We inspected comparison labels to discover that cutoff. A future evaluation must fix it before looking at new outcomes.
+
+Why can higher F1 hide more missed failures? F1 combines precision and recall. Reducing false alarms can outweigh a loss of recall. Our F1-optimized candidate missed 271 failures versus 206 originally. Balancing both relative error counts reduced misses to 191 and false alarms from 532 to 461 on the Kaggle comparison split. Review [the transfer study](docs/GENERALIZATION.md) and explain why the AI4I regression matters. Personal review pending.

@@ -1,5 +1,25 @@
 # ML decisions
 
+## Pre-H12 candidate freeze
+
+Retain both [weighted models](CANDIDATES.md) with the training-fold mean F1 cutoffs. Keep trained files local and reproduce them with candidates.py. No runtime promotion.
+
+## 2026-12-21 | Weighted forest follow-up
+
+Compare [both weighted candidates](GENERALIZATION.md) during H12. Keep the current API unchanged. The best F1 threshold can reduce recall considerably. Evaluate misses, false interventions and actual downtime before promotion.
+
+## 2026-12-21 | Frozen AI4I comparison
+
+Prefer weighted XGBoost for the next simulator evaluation. Keep the calibrated forest in the API until fresh paired simulations and score-dependent controller checks. The [holdout](HOLDOUT.md) is spent. Do not tune on these results.
+
+## 2026-12-21 | Five training methods
+
+Retain the deployed forest. [Equal-source weighting](FIVE_METHODS.md) at 0.15 is a candidate for fresh evaluation only. Comparison labels influenced that cutoff.
+
+## 2026-12-21 | Pre-H12 model review
+
+Keep the deployed forest. A separate Kaggle-adapted XGBoost candidate reduced both external error counts but raised AI4I false alarms. See [evidence and reproduction](GENERALIZATION.md). Do not use the adapted model for a fresh claim on the full Kaggle dataset.
+
 ## 2026-12-21 | H11 simulation controller
 
 Keep proposals opt-in with one in-memory worker. F07 accepts null, WARN, REDUCE_LOAD and CONTROLLED_SHUTDOWN. Use only this subset. Independent anomaly evidence can prompt review. Require sustained high model scores and high power for state-changing proposals. The thresholds are unvalidated demonstrations. Backend execution, authorization and rejection stay with Faiz. His current request cannot confirm applied load or whether a prior proposal succeeded. Check immediate power failure timing and acknowledgements before autonomous experiments. See [policy and configuration](../H11.md).

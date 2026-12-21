@@ -1,0 +1,17 @@
+,group,n,failures,FP,FN
+external,power,1350,300,1045,0
+external,heat,866,521,345,0
+external,strain,699,318,347,6
+external,any_rule,2743,1007,1697,6
+external,no_rule,132222,965,400,828
+external,no_rule_worn,6984,248,260,178
+external,no_rule_low_wear,125238,717,140,650
+external,all,134965,1972,2097,834
+validation,power,15,15,0,0
+validation,heat,8,8,0,0
+validation,strain,17,17,0,1
+validation,any_rule,37,37,0,1
+validation,no_rule,1463,14,8,11
+validation,no_rule_worn,110,8,4,8
+validation,no_rule_low_wear,1353,6,4,3
+validation,all,1500,51,8,12

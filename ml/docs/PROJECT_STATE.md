@@ -19,4 +19,12 @@ Initial audit found a clean tree, a title-only root README and an empty ml direc
 | H11 | Controller | [Local tests passed](../H11.md), simulator timing and execution pending |
 | H12 | Integration and experiments | Not started |
 
+[Weighted forest cutoff study](weighted_comparison.csv) complete. No changes to the deployed bundle.
+
+2026-12-21 | AI4I final holdout evaluated. [Results](HOLDOUT.md). No unused AI4I test partition remains. Both [weighted candidates](CANDIDATES.md) retained for H12. The original calibrated forest remains deployed.
+
+[Five strategies compared](FIVE_METHODS.md). Weighted XGBoost saved separately. No model promotion.
+
+[Pre-H12 investigation](GENERALIZATION.md) complete. Experimental candidate saved locally. No API or controller change.
+
 Python 3.14.6 runs inside ml/.venv. Raw data and the local bundle are ignored. F07 schemas reviewed at 3d97b70. The F05 sample passed local HTTP inference. Joint contract approval and live backend integration remain pending.
