@@ -95,3 +95,17 @@ def test_invalid_envelope(client, payload):
 def test_unavailable(client, payload, monkeypatch):
     monkeypatch.setitem(api.app.state.bundle, 'classifier', None)
     assert client.post('/predict', json=payload).status_code == 503
+
+
+def test_real_proposals(client, payload, monkeypatch):
+    monkeypatch.setattr(api.app.state, 'controller', api.Controller())
+    payload['telemetry']['features'].update(rotational_speed=1600, torque=60)
+    commands = []
+    for t in range(3):
+        payload['correlation'].update(simulation_time=t, sample_id=f's{t}',
+                                      state_revision=t, request_id=f'r{t}')
+        payload['telemetry']['simulation_time'] = t
+        result = client.post('/predict', json=payload).json()
+        assert result['correlation'] == payload['correlation']
+        commands.append((result['intervention'] or {}).get('command'))
+    assert commands == ['WARN', None, 'REDUCE_LOAD'], result

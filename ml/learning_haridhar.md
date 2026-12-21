@@ -522,3 +522,52 @@ Why keep schema and model versions separate? A retrained estimator can change pr
 - [x] Save and reload fitted pipelines and test real HTTP requests.
 - [x] Verify invalid input and inference error handling.
 - [ ] Review predictions and confirm interoperability with Faiz.
+
+## Module H11 — Autonomous Decision Engine
+
+2026-12-21
+
+### 1. What we are building
+
+A per-machine simulation controller proposing F07 commands from observations and prediction history.
+
+### 2. Why we need it
+
+A single noisy score should not stop production. Repeated alerts and conflicting requests can distort experiments.
+
+### 3. Important concepts I must understand
+
+State machines, persistence, hysteresis, cooldowns, replay prevention and execution authority.
+
+### 4. Concept explanations
+
+A state machine remembers the current decision stage. Persistence counts consecutive qualifying observations. At 1 Hz three samples span two seconds. Hysteresis starts watching at 0.25 but clears at 0.15, avoiding rapid switching near 0.25. A cooldown limits how often actions are proposed. A repeated sample cannot count twice. If inference fails, the service returns an error and breaks the evidence streak for a new sample.
+
+### 5. Technologies and libraries used
+
+Pydantic validates policy settings and command parameters. A Python lock serializes state transitions within one worker. Uvicorn and HTTPX exercise actual HTTP requests.
+
+### 6. Important implementation decisions
+
+Separate classifier and controller. Keep monitoring enabled by default. See [policy limitations](H11.md) including power failure timing and absent execution feedback.
+
+### 7. Implementation notes
+
+Controller.decide checks machine generation and sample freshness. _step selects a proposal. Faiz's simulator decides whether execution is permitted. The reduced stage records a request only.
+
+### 8. Testing and verification
+
+python -m pytest -q passed 37 tests plus four subtests. Three local HTTP samples at 1600 RPM and 60 Nm produced WARN, null and REDUCE_LOAD. State tests covered cooldown, shutdown, anomaly-only behaviour, isolation and replay. No simulator action was executed.
+
+### 9. My learning status
+
+Implemented locally. Personal review and integrated experiments pending.
+
+### 10. Interview preparation
+
+Why can the controller miss a failure despite accurate classification? The simulator may fail before three observations arrive. Detection and useful intervention lead time require separate measurement.
+
+### 11. Completion checklist
+
+- [x] Test state transitions and F07 proposal output locally.
+- [ ] Review settings, timing and command acknowledgement with Faiz.

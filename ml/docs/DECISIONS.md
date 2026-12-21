@@ -1,5 +1,9 @@
 # ML decisions
 
+## 2026-12-21 | H11 simulation controller
+
+Keep proposals opt-in with one in-memory worker. F07 accepts null, WARN, REDUCE_LOAD and CONTROLLED_SHUTDOWN. Use only this subset. Independent anomaly evidence can prompt review. Require sustained high model scores and high power for state-changing proposals. The thresholds are unvalidated demonstrations. Backend execution, authorization and rejection stay with Faiz. His current request cannot confirm applied load or whether a prior proposal succeeded. Check immediate power failure timing and acknowledgements before autonomous experiments. See [policy and configuration](../H11.md).
+
 ## 2026-12-21 | H10 monitoring API
 
 Load a versioned Joblib bundle once at startup. Refit H07 and H08 on their existing training partitions and store H09 reference rows locally. Check both pipelines after serialization. Keep ML dependencies separate from Faiz's backend. Use F07 schema 1.0.0, echo correlation and return no intervention. No agreed risk bands exist, so use the permitted unknown value. No simulator or shared schema changes. See [runbook](../H10.md).

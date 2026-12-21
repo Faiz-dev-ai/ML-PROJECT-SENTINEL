@@ -1,6 +1,8 @@
 """F07-compatible monitoring service. Run from ml with python -m uvicorn api:app."""
 from contextlib import asynccontextmanager
 import logging
+import os
+from time import monotonic
 from typing import Annotated, Literal
 
 import pandas as pd
@@ -11,6 +13,7 @@ from anomaly import detect
 from bundle import load_bundle
 from dataset import INPUTS
 from explain import shap_values, wire_fields
+from controller import Controller, Policy, Warn, Reduce, Stop
 
 Identifier = Annotated[str, Field(pattern=r'^[A-Za-z0-9_-]{1,64}$')]
 Number = Annotated[float, Field(ge=0, allow_inf_nan=False)]
@@ -69,10 +72,10 @@ class Prediction(Wire):
     model_score: Score
     anomaly_detected: bool
     anomaly_score: Score
-    risk_level: Literal['unknown'] = 'unknown'
+    risk_level: Literal['unknown','low','medium','high'] = 'unknown'
     contributing_features: list[Feature] = Field(max_length=6)
     model_version: str
-    intervention: None = None
+    intervention: Warn | Reduce | Stop | None = None
 
 
 def infer(bundle, request):
@@ -94,6 +97,10 @@ def infer(bundle, request):
 @asynccontextmanager
 async def lifespan(app):
     app.state.bundle = load_bundle()
+    app.state.controller = None
+    if os.getenv('SENTINEL_ML_PROPOSALS') == '1':
+        app.state.controller = Controller(Policy.model_validate_json(
+            os.getenv('SENTINEL_ML_POLICY', '{}')))
     yield
     del app.state.bundle
 
@@ -112,13 +119,24 @@ def info():
     return {'schema_version':'1.0.0', 'model_version':bundle['version'],
             'features':INPUTS, 'classifier':'RandomForest + isotonic',
             'threshold':bundle['threshold'], 'detector':'IsolationForest',
-            'anomaly_threshold':bundle['anomaly_threshold'], 'mode':'monitoring_only'}
+            'anomaly_threshold':bundle['anomaly_threshold'],
+            'mode':'proposals' if app.state.controller else 'monitoring_only'}
 
 
 @app.post('/predict')
 def predict(request: InferenceRequest) -> Prediction:
+    controller = app.state.controller
+    started = monotonic()
     try:
-        return infer(app.state.bundle, request)
+        prediction = infer(app.state.bundle, request)
+        if not controller:
+            return prediction
+        if monotonic() - started >= 2:
+            raise TimeoutError('F07 response deadline exceeded')
+        risk, command = controller.decide(request, prediction)
+        return prediction.model_copy(update=dict(risk_level=risk, intervention=command))
     except Exception as exc:
+        if controller:
+            controller.decide(request, None)
         logging.exception('Inference failed')
         raise HTTPException(503, 'Prediction unavailable') from exc

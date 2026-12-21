@@ -16,7 +16,7 @@ Initial audit found a clean tree, a title-only root README and an empty ml direc
 | H08 | Anomaly detection | [Validation complete](h08_alerts.csv), monitoring only, awaiting review |
 | H09 | SHAP | [Sample analysis complete](h09_summary.png), review [feature discussion](DECISIONS.md) with Faiz |
 | H10 | Inference API | [Local HTTP tests passed](../H10.md), joint F07 test pending |
-| H11 | Controller | Not started |
+| H11 | Controller | [Local tests passed](../H11.md), simulator timing and execution pending |
 | H12 | Integration and experiments | Not started |
 
 Python 3.14.6 runs inside ml/.venv. Raw data and the local bundle are ignored. F07 schemas reviewed at 3d97b70. The F05 sample passed local HTTP inference. Joint contract approval and live backend integration remain pending.
