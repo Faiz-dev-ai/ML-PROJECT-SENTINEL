@@ -1,5 +1,7 @@
 # Project state
 
+F05 telemetry is complete after the focused audit, 361 passing simulation tests (including all 338 pre-F05 tests), a successful telemetry replay, and a clean installation from the pinned dependencies. The F02-B shared contracts still need Haridhar's confirmation and joint approval. F06 is ready for separate authorization. F07–F12 remain locked.
+
 F04 fault injection, progressive degradation, process-cycle wear, synthetic failure rules and targeted maintenance are complete after focused audit, five added edge tests, 338 passing simulation tests and a successful seeded demonstration. F01, F02-A, F02-B dataset research and F03 remain complete. F02-B shared telemetry and intervention contracts remain provisional pending Haridhar's confirmation and joint approval. F05 is ready for separate authorization; F06–F12 remain locked. No merge into main is authorized.
 
 F03 is complete following focused engineering audit, 298 passing simulation tests and a successful three-machine demonstration. The audit found no functional defects in the documented single-threaded scope; four edge tests were added. F01, F02-A and F02-B dataset inspection remain complete. F02-B shared telemetry/intervention contracts still need Haridhar's confirmation and joint approval. F04 is ready for separate authorization; F05–F12 remain locked. Faiz authorized the F03 commit and push to faiz-systems, not a merge into main.

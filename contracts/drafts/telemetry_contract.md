@@ -1,6 +1,6 @@
 # PROVISIONAL telemetry contract — joint approval required
 
-Status: proposed only; neither a final schema nor an implemented API. AI4I is provisionally accepted as the statistical reference. Haridhar's confirmation and joint approval of this nested structure are outstanding.
+Status: provisional F05 local implementation; not a jointly approved integration contract. AI4I is provisionally accepted as the statistical reference. Haridhar's confirmation and joint approval of this nested structure are outstanding.
 
 Proposed nested message (illustrative values):
 
@@ -31,12 +31,12 @@ Proposed nested message (illustrative values):
 | tool_wear | dataset-compatible process wear minutes, finite >=0 | Separate proposed feature state; direct mapping from MachineState.tool_usage_minutes is invalid |
 | product_type | L, M, H | External scenario input; not yet in model |
 
-AI4I advances tool wear by 2/3/5 minutes per L/M/H process. F02-A tracks actual active cutting time in minutes. These must remain separate. A future adapter or process-cycle model requires approval; none is implemented here. Offline, stopping and maintenance states require explicit inference eligibility rules. Do not classify zero-speed machinery blindly with a model trained on active machining observations.
+AI4I advances tool wear by 2/3/5 minutes per L/M/H process. F02-A tracks actual active cutting time in minutes. F04 implements separate process wear; F05 maps it through a safe process observation. Offline, stopping, failed and maintenance states are ineligible for inference under the local F05 policy.
 
-Proposed inference cadence: configurable 1 Hz of simulation time when eligible, using a coherent current snapshot. The CSV has no timestamp column, so this cadence is an engineering proposal rather than a measured sampling rate. Ordering, precision, missing values, state eligibility and versioning require joint approval.
+Local F05 sampling defaults to configurable 1 Hz of simulation time, including ineligible operational samples. The CSV has no timestamp column, so this cadence is an engineering proposal rather than a measured sampling rate. Intervals crossed without observation are skipped; endpoints are never backfilled. Ordering, precision, missing values, state eligibility and versioning require joint approval.
 
 Internal simulation data: commanded RPM, demand, engagement, cooling parameters, thermal capacity and heat rates. Do not automatically add these to the feature vector. Hidden fault labels and future injected-fault identifiers must never be ML inputs.
 
 Timing issue to resolve: StepResult heat removal uses the old temperature; torque/power use endpoint RPM and current commands. A future telemetry adapter must recompute a coherent endpoint snapshot if required rather than treating every step quantity as a simultaneous measurement.
 
-No learned predictions are generated here. Dataset selection is provisional; feature mapping, process-cycle semantics, preprocessing and realistic ranges remain open.
+No learned predictions are generated here. Dataset selection is provisional; feature mapping, process-cycle semantics, preprocessing and realistic ranges remain open. F05 supplies a strict local Pydantic validator and serializer, not a network endpoint.

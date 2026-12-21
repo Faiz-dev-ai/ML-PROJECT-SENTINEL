@@ -33,6 +33,16 @@ class FaultSnapshot:
     events: tuple[FaultEvent, ...]
 
 
+@dataclass(frozen=True)
+class ProcessObservation:
+    """Observable process counters, excluding fault and maintenance truth."""
+    machine: MachineSnapshot
+    product_type: str
+    dataset_wear_minutes: float
+    completed_cycles: int
+    simulation_time: float
+
+
 class FaultMachine(Machine):
     """F03 machine extended with F04 ground truth, cycle wear and repair.
 
@@ -105,6 +115,12 @@ class FaultMachine(Machine):
     def get_observation(self) -> MachineSnapshot:
         """Return only mathematical machine values, without hidden fault truth."""
         return super().get_state()
+
+    def get_process_observation(self) -> ProcessObservation:
+        """Expose process measurements without internal fault state."""
+        return ProcessObservation(
+            self.get_observation(), self._product_type, self._wear, self._cycles, self._time
+        )
 
     def _event(
         self, kind: str, details: str, *,
