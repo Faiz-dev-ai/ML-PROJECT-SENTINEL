@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from contextlib import asynccontextmanager
 import logging
 from fastapi import FastAPI
@@ -7,18 +8,35 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException
 from backend.config import Settings
 from backend.api.routes import router
+from backend.api.intelligence import router as intelligence_router
+from backend.intelligence.client import HTTPIntelligenceClient, IntelligenceClient
+from backend.intelligence.service import IntegrationService
 from backend.schemas import ErrorResponse
 from backend.services.simulation import SimulationService, ServiceError
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, *,
+    intelligence_client_factory: Callable[[], IntelligenceClient] | None = None,
+) -> FastAPI:
     settings = settings or Settings.from_env()
 
     @asynccontextmanager
     async def lifespan(app):
         app.state.simulation = SimulationService(settings)
         try:
-            yield
+            client = None
+            if intelligence_client_factory is not None:
+                client = intelligence_client_factory()
+            elif settings.intelligence.base_url is not None:
+                client = HTTPIntelligenceClient(settings.intelligence)
+            integration = IntegrationService(app.state.simulation, settings.intelligence, client)
+            app.state.intelligence = integration
+            try:
+                yield
+            finally:
+                app.state.intelligence = None
+                integration.close()
         finally:
             app.state.simulation.close()
             app.state.simulation = None
@@ -52,4 +70,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return error(500, "internal_error", "Simulation operation failed")
 
     app.include_router(router, responses={code: {"model": ErrorResponse} for code in (400, 404, 409, 422, 500, 503)})
+    app.include_router(intelligence_router, responses={
+        code: {"model": ErrorResponse} for code in (403, 404, 409, 422, 500, 502, 503, 504)
+    })
     return app

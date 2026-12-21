@@ -10,8 +10,9 @@
 | F04 | Degradation and fault injection | Complete; 338 simulation tests passed |
 | F05 | Telemetry and machine states | Complete, 361 simulation tests passed |
 | F06 | Backend and REST APIs | Complete, 392 tests passed |
-| F07 | ML integration and interventions | Ready for separate authorization |
-| F08 | Database and WebSockets | Locked |
+| F07-A | Faiz's ML integration and intervention infrastructure | Complete, 445 tests passed |
+| F07-B | Live integration with Haridhar | Pending |
+| F08 | Database and WebSockets | Ready for separate authorization |
 | F09 | Frontend dashboard | Locked |
 | F10 | Interactive 3D factory | Locked |
 | F11 | Comparative experiments | Locked |

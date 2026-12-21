@@ -10,4 +10,4 @@
 - Document assumptions and engineering decisions.
 - Maintain project progress documentation.
 - Do not commit, push or merge without explicit authorization.
-- F03–F06 are complete. F07 is ready for separate authorization. F08–F12 remain locked. Do not begin the next target automatically. F02-B shared contracts remain provisional.
+- F03–F06 and F07-A are complete. F07-B live integration with Haridhar remains pending. F08 is ready for separate authorization. F09–F12 remain locked. Do not begin the next target automatically. F02-B final joint contract approval remains pending.
