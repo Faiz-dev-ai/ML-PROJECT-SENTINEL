@@ -9,8 +9,8 @@
 | F03 | Core simulation engine | Complete; 298 simulation tests passed |
 | F04 | Degradation and fault injection | Complete; 338 simulation tests passed |
 | F05 | Telemetry and machine states | Complete, 361 simulation tests passed |
-| F06 | Backend and REST APIs | Ready for separate authorization |
-| F07 | ML integration and interventions | Locked |
+| F06 | Backend and REST APIs | Complete, 392 tests passed |
+| F07 | ML integration and interventions | Ready for separate authorization |
 | F08 | Database and WebSockets | Locked |
 | F09 | Frontend dashboard | Locked |
 | F10 | Interactive 3D factory | Locked |
