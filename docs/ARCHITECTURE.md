@@ -1,5 +1,9 @@
 # Architecture
 
+F09 adds a standalone React and TypeScript operations console in `frontend/`. REST commands go through validated clients. A single WebSocket supplies authoritative live snapshots and records. Archive queries maintain independent cursor and filter state. Responsive telemetry plots use stored samples with their original simulation times. The Factory and Experiments routes reserve the navigation boundaries for F10 and F11.
+
+F09 is approved for local, single-operator development. The console shows snapshot receipt time separately from socket connection status. F12 must add an application-level heartbeat. Server-side generation preconditions are mandatory before F11 comparative experiments or shared control because a delayed command can otherwise change a new generation after reset.
+
 F08 adds SQLite run, generation and record history at the F06 transaction boundary. The app lifespan owns one monotonic playback task and a bounded F07 inference window. A WebSocket sends coherent snapshots and bounded history deltas, with resync available through the history cursor. The live simulation remains process-local and starts fresh on restart.
 
 F07-A adds an explicit inference cycle around F06 and F05. A lifespan-owned HTTPX client submits the provisional telemetry envelope outside the simulation lock. The integration service validates the result and rechecks sample, generation, revision, mode and command constraints under the same lock that guards F06 operations. The existing backend transaction executes authorized simulator commands. Bounded prediction and intervention histories preserve provenance and outcomes. F07-B live ML integration remains pending.
@@ -18,4 +22,4 @@ F02 adds frozen configuration, state, operating inputs and environment in simula
 
 F01 consists of stateless standard-library functions in simulation/physics. Mechanics handles magnitudes; thermal handles a lumped energy balance; degradation accumulates usage. A small private validation module shares scalar checks. Pytest tests live in tests/simulation. Visualization has no dependency within the physics layer.
 
-Frontend and live ML integration remain future targets. Faiz owns simulation, backend and frontend. Haridhar owns ML and control. Both must approve shared contracts.
+Faiz owns simulation, backend and frontend. Haridhar owns ML and control. Both must approve shared contracts. F07-B and F02-B remain pending.

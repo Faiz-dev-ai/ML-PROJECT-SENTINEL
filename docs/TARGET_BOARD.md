@@ -13,7 +13,7 @@
 | F07-A | Faiz's ML integration and intervention infrastructure | Complete, 445 tests passed |
 | F07-B | Live integration with Haridhar | Pending |
 | F08 | Persistence, playback and WebSockets | Complete, 460 tests passed |
-| F09 | Frontend dashboard | Ready for separate authorization |
-| F10 | Interactive 3D factory | Locked |
-| F11 | Comparative experiments | Locked |
-| F12 | Engineering validation and release | Locked |
+| F09 | Frontend dashboard | Complete, approved for local, single-operator development |
+| F10 | Interactive 3D factory | Ready for separate authorization |
+| F11 | Comparative experiments | Locked. Server-side generation preconditions are mandatory before F11 or shared control. |
+| F12 | Engineering validation and release | Locked. Application-level WebSocket heartbeat is mandatory for reliability validation. |

@@ -1,0 +1,120 @@
+import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from 'react'
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Activity, Box, BrainCircuit, ChevronRight, Database, FlaskConical, Gauge, LayoutDashboard, Microscope, Radio, RotateCw, Settings2 } from 'lucide-react'
+import { liveStore, useLive } from '../live/store'
+import { useOperationPending } from '../live/operation'
+import { Badge, Empty, Heading } from './components'
+import { clock, seconds, title } from './format'
+
+const Overview = lazy(() => import('../features/overview'))
+const Machines = lazy(() => import('../features/machines'))
+const Intelligence = lazy(() => import('../features/intelligence'))
+const Simulation = lazy(() => import('../features/simulation'))
+const History = lazy(() => import('../features/history'))
+const workspace = [
+  { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/machines', label: 'Machine inspector', icon: Settings2 },
+  { to: '/intelligence', label: 'Intelligence', icon: BrainCircuit },
+  { to: '/simulation', label: 'Simulation lab', icon: FlaskConical },
+  { to: '/history', label: 'History', icon: Database },
+]
+const future = [
+  { to: '/factory', label: 'Factory', icon: Box },
+  { to: '/experiments', label: 'Experiments', icon: Microscope },
+]
+function Context() {
+  const connection = useLive(s => s.connection)
+  const time = useLive(s => s.state?.simulation_time)
+  const playing = useLive(s => s.state?.scheduler.playing)
+  const intelligence = useLive(s => s.state?.intelligence.availability)
+  const pending = useOperationPending()
+  const receivedAt = useLive(s => s.receivedAt)
+  return <header className="topbar"><div className="breadcrumb"><span>SENTINEL</span><ChevronRight size={13} /><b>Operations console</b></div>
+    <div className="top-context">
+      <span className="clock" title={seconds(time)}><Gauge size={15} aria-hidden="true" /><span className="sr-only">Simulation time </span>{clock(time)}</span>
+      {playing !== undefined && <Badge label={playing ? 'Playing' : 'Paused'} tone={playing ? 'ok' : 'neutral'} />}
+      {intelligence && <Badge label={'ML ' + intelligence} tone={intelligence === 'available' ? 'ok' : intelligence === 'degraded' ? 'warn' : 'neutral'} />}
+      {pending && <span role="status" className="caption">Awaiting backend confirmation</span>}
+      <Badge label={connection === 'live' ? 'Stream connected' : connection === 'stale' ? 'Stream disconnected' : title(connection)} tone={connection === 'live' ? 'ok' : 'warn'} />
+      {receivedAt !== null && <time className="caption snapshot-time" dateTime={new Date(receivedAt).toISOString()}>
+        Snapshot received {new Date(receivedAt).toLocaleTimeString([], { hour12: false })}</time>}
+    </div>
+  </header>
+}
+function ConnectionBanner() {
+  const connection = useLive(s => s.connection)
+  const detail = useLive(s => s.detail)
+  const hasData = useLive(s => s.state !== null)
+  const recovery = useLive(s => s.recovery)
+  if (connection === 'live' && recovery === 'idle') return null
+  if (connection === 'live') return <div className="banner" role="status">
+    {recovery === 'recovering' ? 'Retrieving missed records.' : <><span>Live stream connected. Some earlier records may only be available in History.</span>
+      <button onClick={() => liveStore.retryHistory()}>Retry history</button></>}
+  </div>
+  return <div className="banner" role="status"><Radio size={17} aria-hidden="true" />
+    <span>{connection === 'connecting' ? 'Connecting to the backend.' : detail || 'The backend connection is unavailable.'}
+      {hasData && ' Displaying the last known snapshot. Controls are disabled.'}</span>
+    {connection !== 'connecting' && <button onClick={() => liveStore.retry()}><RotateCw size={14} /> Retry now</button>}
+  </div>
+}
+function Future({ area }: { area: 'Factory' | 'Experiments' }) {
+  return <><Heading name={area} area="Roadmap" />
+    <section className="future-panel">{area === 'Factory' ? <Box size={30} /> : <Microscope size={30} />}
+      <h2>{area === 'Factory' ? 'Interactive factory' : 'Comparative experiments'}</h2>
+      <p>{area === 'Factory' ? 'The interactive factory is planned for F10. Current machine state is available in the Machine Inspector.' :
+        'Comparative experiments are planned for F11. Existing simulation runs are available in History.'}</p>
+      <NavLink className="button" to={area === 'Factory' ? '/machines' : '/history'}>{area === 'Factory' ? 'Machine inspector' : 'History'}</NavLink>
+    </section>
+  </>
+}
+class RouteError extends Component<{children: ReactNode}, {failed: boolean}> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() {
+    return this.state.failed ? <Empty error>Could not render this screen. Navigate to another section or reload.
+      <button onClick={() => window.location.reload()}>Reload console</button></Empty> : this.props.children
+  }
+}
+export function App() {
+  const location = useLocation()
+  const main = useRef<HTMLElement>(null)
+  const previousPath = useRef(location.pathname)
+  useEffect(() => {
+    if (previousPath.current === location.pathname) return
+    previousPath.current = location.pathname
+    window.scrollTo(0, 0)
+    main.current?.focus({ preventScroll: true })
+  }, [location.pathname])
+  return <div className="layout">
+    <a href="#workspace" className="skip-link" onClick={e => { e.preventDefault(); main.current?.focus() }}>Skip to content</a>
+    <aside className="sidebar">
+      <NavLink className="brand" to="/" end><span className="brand-mark"><Activity size={24} aria-hidden="true" /></span>
+        <span><strong>SENTINEL</strong><small>INDUSTRIAL SYSTEMS</small></span></NavLink>
+      <nav aria-label="Operations navigation">
+        <p className="nav-label">WORKSPACE</p>
+        {workspace.map(({to, label, icon: Icon}) => <NavLink key={to} to={to} end={to === '/'}><Icon size={18} aria-hidden="true" />{label}</NavLink>)}
+        <p className="nav-label roadmap-label">ROADMAP</p>
+        {future.map(({to, label, icon: Icon}) => <NavLink key={to} to={to}><Icon size={17} aria-hidden="true" />{label}<span className="nav-soon">Planned</span></NavLink>)}
+      </nav>
+      <div className="sidebar-footer"><span className="signal-dot" /><span>Simulation workspace</span><b>F09</b></div>
+    </aside>
+    <div className="workspace">
+      <Context />
+      <main id="workspace" ref={main} tabIndex={-1}>
+        <ConnectionBanner />
+        <RouteError key={location.pathname}><Suspense fallback={<p role="status" className="caption">Opening workspace…</p>}>
+          <Routes>
+            <Route index element={<Overview />} />
+            <Route path="machines/:machineId?" element={<Machines />} />
+            <Route path="intelligence" element={<Intelligence />} />
+            <Route path="simulation" element={<Simulation />} />
+            <Route path="history" element={<History />} />
+            <Route path="factory" element={<Future area="Factory" />} />
+            <Route path="experiments" element={<Future area="Experiments" />} />
+            <Route path="*" element={<><Heading name="Page unavailable" area="SENTINEL" /><NavLink to="/" className="button">Return to overview</NavLink></>} />
+          </Routes>
+        </Suspense></RouteError>
+      </main>
+    </div>
+  </div>
+}
