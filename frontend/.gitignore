@@ -7,3 +7,6 @@ playwright-report/
 test-results/
 test-results-ml/
 audit-captures/
+test-results-factory/
+test-results-factory-closeout/
+test-results-factory-profile/

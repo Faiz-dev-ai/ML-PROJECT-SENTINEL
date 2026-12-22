@@ -14,7 +14,7 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173). The backend starts paused. In Machine Inspector, start a machine with positive commanded RPM. In Simulation Lab, advance manually or play. Open History to inspect persisted samples and events.
+Open [http://localhost:5173](http://localhost:5173). The Factory opens by default. Select a machine through the scene or roster, then start it and play the simulation. Use **Guided demonstration** to review and launch a preset on an offline machine. Open Overview for the F09 fleet summary, Simulation Lab for fault and maintenance configuration, and History for persisted samples and events.
 
 Set `VITE_BACKEND_URL` to a different HTTP(S) origin in `.env.local`. The default is `http://127.0.0.1:8765`. If serving the UI from another origin, set the backend's `SENTINEL_CORS_ORIGINS` to an explicit JSON list of allowed origins. Vite keeps port 5173 strict so startup cannot silently select a disallowed origin. Rebuild after changing the backend URL for a production bundle.
 
@@ -34,3 +34,11 @@ The regular browser suite expects an isolated backend with intelligence unconfig
 Set `PLAYWRIGHT_VERIFY_MODEL=1` to run the separate real-model browser test. Use a fresh backend with the ML URL configured, autonomous permission disabled, and an available Haridhar monitoring service. See the [F09 implementation notes](../knowledge-base/FAIZ/F09/implementation.md) for the API boundaries. This check writes `test-results-ml/visual/`.
 
 The bundle is for local demonstration and engineering review. F12 owns deployment validation.
+
+## Factory inspection
+
+Use the five named views or drag to orbit and scroll or pinch to zoom. The shared stream drives the displayed spindle motion and contextual telemetry. Machine Inspector and the roster remain available if WebGL fails. **Measure render** observes 1.6 seconds while paused or 12 seconds during playback. It displays observed frame, draw-call and resource counts. See the [Stage B implementation notes](../knowledge-base/FAIZ/F10/stage-b.md).
+
+Use `PLAYWRIGHT_FACTORY=1 npm run test:browser` with the existing isolated frontend and backend setup for screenshots and WebGL, asset and fallback checks. Results are under `test-results-factory/`. The [Stage A notes](../knowledge-base/FAIZ/F10/stage-a.md) describe what is visual and what comes from live simulation.
+
+For Stage C closeout, start a **fresh** isolated backend with `SENTINEL_MACHINE_COUNT=20`. Run `PLAYWRIGHT_FACTORY_CLOSEOUT=1 npm run test:browser` for the five functional workflows and `PLAYWRIGHT_FACTORY_PROFILE=1 npm run test:browser` for the separate 60-second rendering observation. Each audit run needs fresh storage because simulator reset preserves scheduled faults. See the [Stage C report](../knowledge-base/FAIZ/F10/stage-c.md).

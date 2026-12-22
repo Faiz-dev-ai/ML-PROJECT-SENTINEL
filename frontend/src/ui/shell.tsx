@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Activity, Box, BrainCircuit, ChevronRight, Database, FlaskConical, Gauge, LayoutDashboard, Microscope, Radio, RotateCw, Settings2 } from 'lucide-react'
 import { liveStore, useLive } from '../live/store'
 import { useOperationPending } from '../live/operation'
@@ -11,15 +11,16 @@ const Machines = lazy(() => import('../features/machines'))
 const Intelligence = lazy(() => import('../features/intelligence'))
 const Simulation = lazy(() => import('../features/simulation'))
 const History = lazy(() => import('../features/history'))
+const Factory = lazy(() => import('../features/factory'))
 const workspace = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard },
+  { to: '/', label: 'Factory', icon: Box },
+  { to: '/overview', label: 'Overview', icon: LayoutDashboard },
   { to: '/machines', label: 'Machine inspector', icon: Settings2 },
   { to: '/intelligence', label: 'Intelligence', icon: BrainCircuit },
   { to: '/simulation', label: 'Simulation lab', icon: FlaskConical },
   { to: '/history', label: 'History', icon: Database },
 ]
 const future = [
-  { to: '/factory', label: 'Factory', icon: Box },
   { to: '/experiments', label: 'Experiments', icon: Microscope },
 ]
 function Context() {
@@ -57,13 +58,12 @@ function ConnectionBanner() {
     {connection !== 'connecting' && <button onClick={() => liveStore.retry()}><RotateCw size={14} /> Retry now</button>}
   </div>
 }
-function Future({ area }: { area: 'Factory' | 'Experiments' }) {
-  return <><Heading name={area} area="Roadmap" />
-    <section className="future-panel">{area === 'Factory' ? <Box size={30} /> : <Microscope size={30} />}
-      <h2>{area === 'Factory' ? 'Interactive factory' : 'Comparative experiments'}</h2>
-      <p>{area === 'Factory' ? 'The interactive factory is planned for F10. Current machine state is available in the Machine Inspector.' :
-        'Comparative experiments are planned for F11. Existing simulation runs are available in History.'}</p>
-      <NavLink className="button" to={area === 'Factory' ? '/machines' : '/history'}>{area === 'Factory' ? 'Machine inspector' : 'History'}</NavLink>
+function Experiments() {
+  return <><Heading name="Experiments" area="Roadmap" />
+    <section className="future-panel"><Microscope size={30} />
+      <h2>Comparative experiments</h2>
+      <p>Comparative experiments are planned for F11. Existing simulation runs are available in History.</p>
+      <NavLink className="button" to="/history">History</NavLink>
     </section>
   </>
 }
@@ -96,7 +96,7 @@ export function App() {
         <p className="nav-label roadmap-label">ROADMAP</p>
         {future.map(({to, label, icon: Icon}) => <NavLink key={to} to={to}><Icon size={17} aria-hidden="true" />{label}<span className="nav-soon">Planned</span></NavLink>)}
       </nav>
-      <div className="sidebar-footer"><span className="signal-dot" /><span>Simulation workspace</span><b>F09</b></div>
+      <div className="sidebar-footer"><span className="signal-dot" /><span>Simulation workspace</span><b>F10</b></div>
     </aside>
     <div className="workspace">
       <Context />
@@ -104,14 +104,15 @@ export function App() {
         <ConnectionBanner />
         <RouteError key={location.pathname}><Suspense fallback={<p role="status" className="caption">Opening workspace…</p>}>
           <Routes>
-            <Route index element={<Overview />} />
+            <Route index element={<Factory />} />
+            <Route path="overview" element={<Overview />} />
             <Route path="machines/:machineId?" element={<Machines />} />
             <Route path="intelligence" element={<Intelligence />} />
             <Route path="simulation" element={<Simulation />} />
             <Route path="history" element={<History />} />
-            <Route path="factory" element={<Future area="Factory" />} />
-            <Route path="experiments" element={<Future area="Experiments" />} />
-            <Route path="*" element={<><Heading name="Page unavailable" area="SENTINEL" /><NavLink to="/" className="button">Return to overview</NavLink></>} />
+            <Route path="factory" element={<Navigate replace to="/" />} />
+            <Route path="experiments" element={<Experiments />} />
+            <Route path="*" element={<><Heading name="Page unavailable" area="SENTINEL" /><NavLink to="/overview" className="button">Return to overview</NavLink></>} />
           </Routes>
         </Suspense></RouteError>
       </main>

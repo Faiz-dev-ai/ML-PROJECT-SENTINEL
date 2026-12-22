@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Play, Pause, RotateCcw, SkipForward, FlaskConical } from 'lucide-react'
 import { api } from '../api/client'
 import { faultInput, faultKinds, maintenanceInput, maintenanceKinds, schedulerInput } from '../api/contracts'
@@ -13,7 +14,8 @@ type Confirmation = { heading: string; detail: string; label: string; action: ()
 function Scenario({ generation }: { generation: string }) {
   const machines = useLive(s => s.state?.machines)
   const op = useOperation()
-  const [id, setId] = useState('')
+  const [params] = useSearchParams()
+  const [id, setId] = useState(() => params.get('machine') ?? '')
   const [confirm, setConfirm] = useState<Confirmation>()
   const [validation, setValidation] = useState('')
   const machine = machines?.find(m => m.machine_id === id) ?? machines?.[0]

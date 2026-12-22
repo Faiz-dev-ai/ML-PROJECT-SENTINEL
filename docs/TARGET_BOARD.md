@@ -14,6 +14,6 @@
 | F07-B | Live integration with Haridhar | Pending |
 | F08 | Persistence, playback and WebSockets | Complete, 460 tests passed |
 | F09 | Frontend dashboard | Complete, approved for local, single-operator development |
-| F10 | Interactive 3D factory | Ready for separate authorization |
-| F11 | Comparative experiments | Locked. Server-side generation preconditions are mandatory before F11 or shared control. |
+| F10 | Interactive 3D factory | Functionally complete and approved by Faiz for local, single-operator use. Artistic refinement and approval remain pending. |
+| F11 | Comparative experiments | Implementation locked pending F02-B/F07-B joint integration and an atomic server-side generation guard before experiments or shared control. |
 | F12 | Engineering validation and release | Locked. Application-level WebSocket heartbeat is mandatory for reliability validation. |

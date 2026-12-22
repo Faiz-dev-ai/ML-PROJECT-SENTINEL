@@ -1,5 +1,11 @@
 # F01 decisions
 
+F10 Stage C keeps the existing rendering and transport architecture. Cabinet-aware camera bounds address clipping found at full population. A final live-generation check prevents an acknowledged Play response from reporting an obsolete demonstration as current. The canvas wrapper uses a named group with an accessible roster alternative. Limits of browser checks and the deferred artistic backlog are recorded in the [Stage C closeout](../knowledge-base/FAIZ/F10/stage-c.md).
+
+F10 Stage B uses simulation-owned actual RPM for spindle motion. It visually compresses high angular rates while leaving the numerical readings intact. One camera controller handles presets and orbit input. The factory reuses the shared WebSocket and REST client. Guided scenarios require explicit review and report acknowledged stages. They preserve existing schedules and never enable autonomous control. [Stage B report](../knowledge-base/FAIZ/F10/stage-b.md)
+
+F10 Stage A uses a project-authored, reproducible GLB with independent access and spindle assemblies. Factory renders on demand with shared geometry, instanced hall construction, local reflection textures and bounded camera controls. The F09 store provides machine identity, and the rendering fallback leaves the operational routes available. [Stage A report](../knowledge-base/FAIZ/F10/stage-a.md)
+
 F09 uses strict TypeScript and runtime validation at the existing API boundary. Live snapshots use a selective external store with bounded record recovery. TanStack Query keeps archive records separate from live state. Machine actions wait for backend confirmation. Monitoring controls require the backend to disable autonomous permission. CSS tokens and native controls define the design system, and SVG plots retain the original sample positions.
 
 Faiz approved F09 for local, single-operator development. Before F11 comparative experiments or shared control, require a generation precondition on state-changing requests and check it under the same server lock as the mutation. A stale request must be rejected without changing the new generation. F12 must add an application-level WebSocket heartbeat and validate an application freshness deadline that tolerates paused simulations. Both requirements remain open. [F09 refinement audit](../knowledge-base/FAIZ/F09/refinement-audit.md)

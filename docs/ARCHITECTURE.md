@@ -1,6 +1,10 @@
 # Architecture
 
-F09 adds a standalone React and TypeScript operations console in `frontend/`. REST commands go through validated clients. A single WebSocket supplies authoritative live snapshots and records. Archive queries maintain independent cursor and filter state. Responsive telemetry plots use stored samples with their original simulation times. The Factory and Experiments routes reserve the navigation boundaries for F10 and F11.
+F10 Stage C computes conservative cabinet-clearance volumes from the loaded GLB and uses aisle positions for rear-bay views. Input and eased flights share one camera controller. Context loss unmounts the graphics stage and leaves live telemetry and controls in the existing application shell. Explicit retry rebuilds the stage against current authoritative state. [Stage C closeout](../knowledge-base/FAIZ/F10/stage-c.md)
+
+F10 Stage B opens Factory as the primary route with the Stage A lazy Three.js and React Three Fiber machining hall. The renderer subscribes to the existing F09 store and maps stable machine IDs, generation and actual RPM to local scene instances. One interruptible orbit rig owns camera input. Contextual telemetry and machine controls stay in the application layer. Guided demonstrations sequence existing REST commands through the F09 operation guard. Simulation and command authority remain in the backend. The F09 fleet Overview is available at `#/overview`.
+
+F09 adds a standalone React and TypeScript operations console in `frontend/`. REST commands go through validated clients. A single WebSocket supplies authoritative live snapshots and records. Archive queries maintain independent cursor and filter state. Responsive telemetry plots use stored samples with their original simulation times. Experiments reserves the navigation boundary for F11.
 
 F09 is approved for local, single-operator development. The console shows snapshot receipt time separately from socket connection status. F12 must add an application-level heartbeat. Server-side generation preconditions are mandatory before F11 comparative experiments or shared control because a delayed command can otherwise change a new generation after reset.
 

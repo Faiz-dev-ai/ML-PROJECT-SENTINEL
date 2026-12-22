@@ -10,5 +10,5 @@
 - Document assumptions and engineering decisions.
 - Maintain project progress documentation.
 - Do not commit, push or merge without explicit authorization.
-- F03–F06, F07-A and F08 are complete. Faiz approved F09 for local, single-operator development. F10 is ready for separate authorization. F11 and F12 remain locked. Do not begin the next target automatically. F02-B final joint contract approval and F07-B live integration with Haridhar remain pending.
+- F03–F06, F07-A and F08 are complete. Faiz approved F09 and F10 Stages A–C for local, single-operator functional use. F10 artistic approval and final refinement remain pending. F11 implementation is locked pending joint integration and the atomic server-side generation guard; F12 remains locked. Do not begin the next target automatically. F02-B final joint contract approval and F07-B live integration with Haridhar remain pending.
 - Enforce server-side generation preconditions before F11 comparative experiments or shared control. An application-level WebSocket heartbeat is mandatory for F12 reliability validation.

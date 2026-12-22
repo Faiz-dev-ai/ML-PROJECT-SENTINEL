@@ -10,7 +10,7 @@ async function navigate(page: Page, label: string) {
   await page.getByRole('navigation', { name: 'Operations navigation' }).getByRole('link', { name: label, exact: ['Factory', 'Experiments'].includes(label) ? false : true }).click()
 }
 async function connected(page: Page) {
-  await page.goto('/')
+  await page.goto('/#/overview')
   await expect(page.getByText('Stream connected', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Factory overview' })).toBeVisible()
 }
@@ -133,7 +133,8 @@ test('desktop live operation and archive against the actual backend', async ({ p
   await page.getByLabel('Simulation generation').selectOption(paused.generation)
   await expect(page.getByRole('table')).toBeVisible()
   await navigate(page, 'Factory')
-  await expect(page.getByRole('heading', { name: 'Interactive factory' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Factory', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Factory viewport' })).toBeVisible()
   await capture(page, 'desktop-factory')
   await navigate(page, 'Experiments')
   await expect(page.getByRole('heading', { name: 'Comparative experiments' })).toBeVisible()
