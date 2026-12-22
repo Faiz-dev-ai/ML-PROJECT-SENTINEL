@@ -1,5 +1,13 @@
 # ML decisions
 
+## 2026-12-22 | F07-B coordination
+
+Retain both frozen classifiers and H11 numeric settings. Separate proposal from confirmed execution. Require authoritative load, correlated receipts and new persistence before escalation. Current legacy transport remains monitoring or warning only. [Evidence and contract draft](F07B_HANDOFF.md).
+
+## H12 | First simulator comparison
+
+Keep the deployed service unchanged. Weighted XGBoost led on alert coverage near overstrain failures and loopback latency. Neither candidate improved production or prevented failures. Review H11's power-based trigger against Faiz's overstrain rule before additional trials. See [paired runs](../H12.md).
+
 ## Pre-H12 candidate freeze
 
 Retain both [weighted models](CANDIDATES.md) with the training-fold mean F1 cutoffs. Keep trained files local and reproduce them with candidates.py. No runtime promotion.

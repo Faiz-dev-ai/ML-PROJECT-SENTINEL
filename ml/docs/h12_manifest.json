@@ -1,0 +1,51 @@
+{
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "policy": {
+    "clear": 0.15,
+    "warn": 0.25,
+    "high": 0.75,
+    "power_w": 9000.0,
+    "reduce_after": 3,
+    "stop_after": 6,
+    "target_load": 0.75,
+    "cooldown": 10.0,
+    "max_gap": 2.0,
+    "ttl": 1.0
+  },
+  "dependencies": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.4.1",
+    "joblib": "1.6.0",
+    "fastapi": "0.168.4",
+    "httpx": "0.29.0",
+    "pydantic": "2.14.4",
+    "uvicorn": "0.58.0"
+  },
+  "models": {
+    "Forest": {
+      "version": "weighted-v1-Forest",
+      "threshold": 0.33,
+      "calibration": "none",
+      "max_abs_replay_error": 0.0,
+      "matched_classes": 427
+    },
+    "XGBoost": {
+      "version": "weighted-v1-XGBoost",
+      "threshold": 0.32,
+      "calibration": "none",
+      "max_abs_replay_error": 0.0,
+      "matched_classes": 427
+    }
+  },
+  "sha256": {
+    "artifacts/weighted-v1.joblib": "b9ccc36efb8cecf6274f9628a3f7ed6c747a206d47dc88aa00b3921dcc1ad691",
+    "artifacts/ai4i-1.0.0.joblib": "8aee1cc18e68f5d41b360f42beb9e48fffe0822a37c7552d6c4a6f46b1b37774",
+    "data/raw/ai4i2020.csv": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+    "data/raw/s3e17.csv": "cfb4b2c163b10d1f85f9fdfec030524f0859d66ea8757393bb9dff763dd5b260",
+    "docs/h12_original.csv": "739ffe85150f9956f144497f354a3c909498c8204d61433c534fb7bfebfaf8c6",
+    "artifacts/faiz.zip": "1d0ef5a5de2ab2705af291bd314cd3c44061b8fbe5ca335416896f6f8ec8bc8c"
+  }
+}

@@ -581,3 +581,43 @@ Final [holdout comparison](docs/HOLDOUT.md) is complete. Weighted XGBoost had th
 [Five-method follow-up](docs/FIVE_METHODS.md). Equal source weights prevent the larger dataset from dominating the loss. Why can't we claim the 0.15 result as final? We inspected comparison labels to discover that cutoff. A future evaluation must fix it before looking at new outcomes.
 
 Why can higher F1 hide more missed failures? F1 combines precision and recall. Reducing false alarms can outweigh a loss of recall. Our F1-optimized candidate missed 271 failures versus 206 originally. Balancing both relative error counts reduced misses to 191 and false alarms from 532 to 461 on the Kaggle comparison split. Review [the transfer study](docs/GENERALIZATION.md) and explain why the AI4I regression matters. Personal review pending.
+
+## Module H12 — Integration and Validation
+
+### 1. What we are building
+Run both models against Faiz's actual simulated machine and a matched baseline.
+
+### 2. Why we need it
+A correct alert may arrive too late or fail to trigger an intervention.
+
+### 3. Important concepts I must understand
+Paired scenarios, execution gates, eligibility and production outcomes.
+
+### 4. Concept explanations
+Paired trials repeat the same fault schedule. A prediction is a classification, a warning is a controller output and execution is a backend decision. An unavailable failed machine no longer supplies eligible inference. Counting only prediction rows can hide failures.
+
+### 5. Technologies and libraries used
+HTTPX, Uvicorn and F07 validate actual JSON exchanges. Pandas checks paired observations.
+
+### 6. Important implementation decisions
+Keep thresholds frozen and report completed cycles alongside failures. Overstrain depends on wear and torque, while the current controller requires high power.
+
+### 7. Implementation notes
+See [H12](H12.md) for h12.py, h12_report.py and reproduction steps.
+
+### 8. Testing and verification
+18 runs, 854 accepted predictions, 43 ML tests plus 4 subtests and 361 simulator tests passed. All arms completed 430 cycles and had three failures.
+
+### 9. My learning status
+Initial comparison implemented. Personal review pending.
+
+### 10. Interview preparation
+Why did more alerts fail to improve production? Neither model crossed the controller's action threshold, so the backend recorded warnings only.
+
+### 11. Completion checklist
+- [x] Compare two real models and a baseline through F07.
+- [ ] Validate prevention, maintenance, economics and dashboard integration.
+
+### 2026-12-22 | F07-B coordination
+
+A request for 0.75 would increase a load of 0.50. Verify actual requested load first. A missing acknowledgement leaves execution unknown. Sending a command is insufficient to confirm success. In the archived trials all 212 unknown readings per model were explained by 138 high process temperatures and 74 low speeds. See [receipt tests and handoff](docs/F07B_HANDOFF.md). Practice explaining why out-of-range observations and invalid data need different handling.

@@ -108,4 +108,5 @@ def test_real_proposals(client, payload, monkeypatch):
         result = client.post('/predict', json=payload).json()
         assert result['correlation'] == payload['correlation']
         commands.append((result['intervention'] or {}).get('command'))
-    assert commands == ['WARN', None, 'REDUCE_LOAD'], result
+    # Legacy F07 carries no authoritative load or execution context.
+    assert commands == ['WARN', None, None], result

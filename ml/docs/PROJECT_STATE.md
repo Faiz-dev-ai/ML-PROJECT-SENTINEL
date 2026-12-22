@@ -1,5 +1,7 @@
 # SENTINEL ML progress
 
+2026-12-22 | [F07-B handoff](F07B_HANDOFF.md). Original scores reproduced. Internal context and receipts tested. Joint contract, transport and closed-loop verification pending.
+
 2026-12-21 | feature/haridhar-ml | 2 of 12 approved. [H03–H06 review](../H03-H06.md)
 
 Initial audit found a clean tree, a title-only root README and an empty ml directory. No journal, simulator, contracts, datasets, dependency files, local virtual environment, tests or ML implementation were present here. Preserve the root README. The Windows launcher lists Python 3.14 via py -0p. The python command failed. Check library compatibility before environment setup.
@@ -17,7 +19,7 @@ Initial audit found a clean tree, a title-only root README and an empty ml direc
 | H09 | SHAP | [Sample analysis complete](h09_summary.png), review [feature discussion](DECISIONS.md) with Faiz |
 | H10 | Inference API | [Local HTTP tests passed](../H10.md), joint F07 test pending |
 | H11 | Controller | [Local tests passed](../H11.md), simulator timing and execution pending |
-| H12 | Integration and experiments | Not started |
+| H12 | Integration and experiments | [Initial F07 trials](../H12.md) complete. Intervention effectiveness and broader validation open |
 
 [Weighted forest cutoff study](weighted_comparison.csv) complete. No changes to the deployed bundle.
 
