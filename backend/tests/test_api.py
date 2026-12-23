@@ -10,6 +10,9 @@ M = "/api/v1/machines/machine_001"
 S = "/api/v1/simulation"
 
 
+pytestmark = pytest.mark.usefixtures("legacy_local_api")
+
+
 @pytest.fixture
 def client():
     with TestClient(create_app()) as client:

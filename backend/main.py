@@ -6,6 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException
+from backend.api.dependencies import GENERATION_HEADER
 from backend.config import Settings
 from backend.api.routes import router
 from backend.api.intelligence import router as intelligence_router
@@ -55,7 +56,7 @@ def create_app(
     app = FastAPI(title="SENTINEL development API", version="1.0.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware, allow_origins=list(settings.cors_origins),
-        allow_methods=["GET", "POST", "PATCH"], allow_headers=["Content-Type"],
+        allow_methods=["GET", "POST", "PATCH"], allow_headers=["Content-Type", GENERATION_HEADER],
         allow_credentials=False,
     )
 
@@ -85,11 +86,11 @@ def create_app(
         logging.getLogger(__name__).exception("Simulation request failed")
         return error(500, "internal_error", "Simulation operation failed")
 
-    app.include_router(router, responses={code: {"model": ErrorResponse} for code in (400, 404, 409, 422, 500, 503)})
+    app.include_router(router, responses={code: {"model": ErrorResponse} for code in (400, 404, 409, 412, 422, 428, 500, 503)})
     app.include_router(intelligence_router, responses={
-        code: {"model": ErrorResponse} for code in (403, 404, 409, 422, 500, 502, 503, 504)
+        code: {"model": ErrorResponse} for code in (400, 403, 404, 409, 412, 422, 428, 500, 502, 503, 504)
     })
     app.include_router(realtime_router, responses={
-        code: {"model": ErrorResponse} for code in (409, 422, 500, 503)
+        code: {"model": ErrorResponse} for code in (400, 409, 412, 422, 428, 500, 503)
     })
     return app

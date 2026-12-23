@@ -30,7 +30,7 @@ function Scenario({ generation }: { generation: string }) {
     setValidation('')
     setConfirm({ heading: 'Schedule this fault?', label: 'Confirm scheduling',
       detail: title(result.data.kind) + ' fault for ' + machineLabel(machine.machine_id) + ' at ' + seconds(result.data.injection_time) + ' simulation time.',
-      action: () => api.fault(machine.machine_id, result.data), success: 'Fault schedule accepted. See the event log for activation.' })
+      action: () => api.fault(machine.machine_id, result.data, generation), success: 'Fault schedule accepted. See the event log for activation.' })
   }
   function maintain(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -41,7 +41,7 @@ function Scenario({ generation }: { generation: string }) {
     setValidation('')
     setConfirm({ heading: 'Begin maintenance?', label: 'Confirm maintenance',
       detail: title(result.data.kind) + ' for ' + machineLabel(machine.machine_id) + ' over ' + seconds(result.data.duration_seconds) + ' of simulation time.',
-      action: () => api.maintenance(machine.machine_id, result.data), success: 'Maintenance request accepted.' })
+      action: () => api.maintenance(machine.machine_id, result.data, generation), success: 'Maintenance request accepted.' })
   }
   return <Panel title="Faults and maintenance" meta={<FlaskConical size={18} className="quiet" aria-hidden="true" />}>
     <label className="inline-field"><span>Scenario machine</span><select value={machine?.machine_id ?? ''} disabled={!machines?.length || op.busy || !!confirm}
@@ -96,14 +96,14 @@ export default function Simulation() {
       setValidation('Check the playback limits and the backend monitoring mode.'); return
     }
     setValidation('')
-    void op.run(() => api.configure(result.data), 'Scheduler configuration accepted.', generation)
+    void op.run(() => api.configure(result.data, generation), 'Scheduler configuration accepted.', generation)
   }
   const step = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const duration = numeric(new FormData(e.currentTarget).get('seconds'))
     if (!Number.isFinite(duration) || duration < 0 || duration > 400) { setValidation('Enter 0–400 simulation seconds. The server can apply a lower maximum.'); return }
     setValidation('')
-    void op.run(() => api.step(duration), 'Manual step accepted.', generation)
+    void op.run(() => api.step(duration, generation), 'Manual step accepted.', generation)
   }
   return <>
     <Heading name="Simulation lab" area="Factory operations" description="Manage the simulation clock, monitoring cadence and fault scenarios." />
@@ -114,10 +114,10 @@ export default function Simulation() {
       <Panel title="Playback controls">
         <div className="actions">
           {state.playing ? <button className="primary" disabled={op.disabled} onClick={() =>
-            void op.run(async () => { const result = await api.scheduler('pause'); setPausedGeneration(generation); return result }, 'Playback paused.', generation)}>
+            void op.run(async () => { const result = await api.scheduler('pause', generation); setPausedGeneration(generation); return result }, 'Playback paused.', generation)}>
             <Pause size={16} /> Pause</button> :
             <button className="primary" disabled={op.disabled} onClick={() =>
-              void op.run(() => api.scheduler(resuming ? 'resume' : 'play'), 'Playback accepted.', generation)}>
+              void op.run(() => api.scheduler(resuming ? 'resume' : 'play', generation), 'Playback accepted.', generation)}>
               <Play size={16} /> {resuming ? 'Resume' : 'Play'}</button>}
           <button disabled={op.disabled} onClick={() => setResetGeneration(generation)}><RotateCcw size={15} /> Reset simulation</button>
         </div>
@@ -149,7 +149,7 @@ export default function Simulation() {
     <Scenario key={generation} generation={generation} />
     {resetGeneration === generation && <Confirm heading="Reset the simulation?" detail="Playback pauses and a new generation starts at zero. Persisted history stays available. Existing fault schedules replay."
       action="Confirm reset" onCancel={() => setResetGeneration(null)} onConfirm={() => {
-        setResetGeneration(null); setPausedGeneration(null); void op.run(api.reset, 'Simulation reset accepted.', resetGeneration, true)
+        setResetGeneration(null); setPausedGeneration(null); void op.run(() => api.reset(resetGeneration), 'Simulation reset accepted.', resetGeneration, true)
       }} />}
   </>
 }

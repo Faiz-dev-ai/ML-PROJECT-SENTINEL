@@ -41,7 +41,7 @@ export default function Intelligence() {
               </select></label>
             <button disabled={op.disabled || !available || !safe || !machine || machine.lifecycle !== 'RUNNING'}
               onClick={() => {
-                if (machine) void op.run(() => api.infer(machine.machine_id), 'Inference response recorded. Review the disposition below.', generation)
+                if (machine) void op.run(() => api.infer(machine.machine_id, generation), 'Inference response recorded. Review the disposition below.', generation)
               }}>Request inference</button>
           </div>
           {!safe && <p className="caption">Manual inference requires backend monitoring mode with autonomous permission disabled.</p>}

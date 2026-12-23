@@ -26,11 +26,12 @@ it('applies the reviewed settings, schedules the progressive fault, starts the m
   const result = await runDemo(plan, new AbortController().signal, step => accepted.push(step), commands, get)
   expect(result.status).toBe('completed')
   expect(accepted).toEqual(['Control settings', 'Fault scheduled', 'Machine started', 'Playback started'])
-  expect(commands.controls).toHaveBeenCalledExactlyOnceWith('bay', { load: .65, rpm: 1500 })
+  expect(commands.controls).toHaveBeenCalledExactlyOnceWith('bay', { load: .65, rpm: 1500 }, plan.generation)
   expect(commands.fault).toHaveBeenCalledExactlyOnceWith('bay', {
     kind: 'OVERLOAD', severity: .15, progression_rate: .02, injection_time: 28, fault_id: 'demo-fault',
-  })
-  expect(commands.scheduler).toHaveBeenCalledExactlyOnceWith('play')
+  }, plan.generation)
+  expect(commands.machineAction).toHaveBeenCalledExactlyOnceWith('bay', 'start', plan.generation)
+  expect(commands.scheduler).toHaveBeenCalledExactlyOnceWith('play', plan.generation)
 })
 
 it('retains only accepted stages on failure and does not start or play', async () => {

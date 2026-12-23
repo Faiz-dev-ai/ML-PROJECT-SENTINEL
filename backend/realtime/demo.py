@@ -51,6 +51,7 @@ def main():
             initial = json.loads(stream.recv(timeout=4))
             assert initial["type"] == "snapshot"
             generation = initial["state"]["generation"]
+            client.headers["X-Simulation-Generation"] = generation
             print(f"Initial WebSocket frame {initial['sequence']} at {initial['state']['simulation_time']:.2f} s")
 
             def next_at_least(timestamp):

@@ -16,6 +16,8 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173). The Factory opens by default. Select a machine through the scene or roster, then start it and play the simulation. Use **Guided demonstration** to review and launch a preset on an offline machine. Open Overview for the F09 fleet summary, Simulation Lab for fault and maintenance configuration, and History for persisted samples and events.
 
+The console sends the reviewed generation in `X-Simulation-Generation` for mutations. For direct REST clients, read it from `GET /api/v1/scheduler`. If the server returns 412 after a reset or restart, review the new state before issuing another command. See the [F11-A API notes](../knowledge-base/FAIZ/F11/f11-a.md#generation-preconditions).
+
 Set `VITE_BACKEND_URL` to a different HTTP(S) origin in `.env.local`. The default is `http://127.0.0.1:8765`. If serving the UI from another origin, set the backend's `SENTINEL_CORS_ORIGINS` to an explicit JSON list of allowed origins. Vite keeps port 5173 strict so startup cannot silently select a disallowed origin. Rebuild after changing the backend URL for a production bundle.
 
 ## Verification

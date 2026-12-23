@@ -28,7 +28,7 @@ def main():
         return httpx.Response(200, json=fixture_prediction(data, parameters=params, command_id=command_id))
 
     fixture = FixtureClient(settings, handler)
-    app = create_app(Settings(intelligence=settings), intelligence_client_factory=lambda: fixture)
+    app = create_app(Settings(allow_legacy_unguarded_commands=True, intelligence=settings), intelligence_client_factory=lambda: fixture)
     root = "/api/v1"
     machine = root + "/machines/machine_001"
     simulation = root + "/simulation"

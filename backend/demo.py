@@ -9,8 +9,11 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     port = parser.parse_args().port
     with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=10, trust_env=False) as client:
+        scheduler = "/api/v1/scheduler"
+        generation = client.get(scheduler).raise_for_status().json()["generation"]
+
         def request(method, path, body=None, expected=200):
-            response = client.request(method, path, json=body)
+            response = client.request(method, path, json=body, headers={"X-Simulation-Generation": generation})
             print(method, path, response.status_code, json.dumps(response.json()))
             if response.status_code != expected:
                 raise RuntimeError(f"Expected HTTP {expected} from {method} {path}")

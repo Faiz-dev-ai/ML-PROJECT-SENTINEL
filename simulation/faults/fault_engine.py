@@ -2,7 +2,6 @@
 from copy import deepcopy
 from dataclasses import dataclass, replace
 import math
-import random
 
 from simulation.machines.machine import Lifecycle, Machine, MachineSnapshot
 from simulation.models.configuration import MachineConfiguration
@@ -11,6 +10,7 @@ from simulation.physics._validation import nonnegative
 from simulation.maintenance.maintenance import MaintenanceKind, MaintenancePlan
 from .definitions import FaultKind, FaultParameters, FaultSpec, FaultStatus, ProcessParameters
 from .failure_rules import FailureRules, assess_deterministic
+from .random_streams import FaultRandomStreams, RNGStrategy
 from .fault_state import FailureMeasurements, FaultEvent, FaultState
 
 
@@ -57,7 +57,8 @@ class FaultMachine(Machine):
         parameters: FaultParameters | None = None,
         rules: FailureRules | None = None, seed: int = 0,
         initial_load: float = 0.0, initial_target_rpm: float | None = None,
-        stopping_tolerance_rpm: float = 1.0,
+        stopping_tolerance_rpm: float = 1.0, start_running: bool = False,
+        initial_dataset_wear: float = 0.0, rng_strategy: RNGStrategy = "legacy-v1",
     ) -> None:
         if product_type not in ("L", "M", "H"):
             raise ValueError("product_type must be L, M or H")
@@ -73,12 +74,15 @@ class FaultMachine(Machine):
         self._process = process
         self._parameters = parameters or FaultParameters()
         self._rules = rules or FailureRules()
+        nonnegative("initial dataset wear", initial_dataset_wear)
+        self._initial_dataset_wear = initial_dataset_wear
         self._seed = seed
+        self._rng_strategy = rng_strategy
         self._initial_faults: tuple[FaultSpec, ...] = ()
         super().__init__(
             machine_id, configuration, initial_state, environment,
             initial_load=initial_load, initial_target_rpm=initial_target_rpm,
-            stopping_tolerance_rpm=stopping_tolerance_rpm,
+            stopping_tolerance_rpm=stopping_tolerance_rpm, start_running=start_running,
         )
 
     def reset(self) -> None:
@@ -89,7 +93,7 @@ class FaultMachine(Machine):
                         for spec in self._initial_faults}
         self._progress = 0.0
         self._cycles = 0
-        self._wear = 0.0
+        self._wear = self._initial_dataset_wear
         self._tool_degradation = 0.0
         self._conditions: tuple[str, ...] = ()
         self._warnings: tuple[str, ...] = ()
@@ -97,8 +101,8 @@ class FaultMachine(Machine):
         self._maintenance: MaintenancePlan | None = None
         self._maintenance_remaining = 0.0
         self._events: tuple[FaultEvent, ...] = ()
-        self._rng = random.Random(self._seed)
-        self._twf_threshold = self._rng.uniform(
+        self._random = FaultRandomStreams(self._seed, self.machine_id, self._rng_strategy)
+        self._twf_threshold = self._random.initial_tool.uniform(
             self._rules.twf_min_minutes, self._rules.twf_max_minutes
         )
         self._twf_checked = False
@@ -261,13 +265,13 @@ class FaultMachine(Machine):
         stochastic = []
         if "TWF" in self._rules.enabled and not self._twf_checked and self._wear >= self._twf_threshold:
             self._twf_checked = True
-            if self._rng.random() < self._rules.twf_failure_probability:
+            if self._random.twf_decision.random() < self._rules.twf_failure_probability:
                 stochastic.append("TWF")
             else:
                 self._replacement_due = True
                 self.stop()
                 self._event("TOOL_REPLACEMENT_DUE", "threshold reached without failure")
-        if "RNF" in self._rules.enabled and self._rng.random() < self._rules.rnf_probability_per_cycle:
+        if "RNF" in self._rules.enabled and self._random.rnf_cycle.random() < self._rules.rnf_probability_per_cycle:
             stochastic.append("RNF")
         return tuple(stochastic)
 
@@ -329,7 +333,7 @@ class FaultMachine(Machine):
             self._wear = 0.0
             self._tool_degradation = 0.0
             self._replacement_due = False
-            self._twf_threshold = self._rng.uniform(
+            self._twf_threshold = self._random.replacement_tool.uniform(
                 self._rules.twf_min_minutes, self._rules.twf_max_minutes
             )
             self._twf_checked = False
@@ -360,7 +364,12 @@ class FaultMachine(Machine):
             active_request = self._lifecycle is Lifecycle.RUNNING and self._load > 0
             boundary = end
             interval = self._parameters.assessment_interval_seconds
-            boundary = min(boundary, (math.floor(self._time / interval) + 1) * interval)
+            grid_index = math.floor(self._time / interval) + 1
+            grid_time = grid_index * interval
+            if grid_time <= self._time:
+                # Division can round down at a grid point already reached.
+                grid_time = (grid_index + 1) * interval
+            boundary = min(boundary, grid_time)
             for fault in self._faults.values():
                 if fault.status is FaultStatus.SCHEDULED and self._time < fault.spec.injection_time < boundary:
                     boundary = fault.spec.injection_time

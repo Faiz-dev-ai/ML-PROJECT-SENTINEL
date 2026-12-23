@@ -33,7 +33,7 @@ class MachineSnapshot:
 class Machine:
     """Own one machine's runtime state; all durations are simulation seconds.
 
-    Initial state must be stationary because lifecycle begins OFFLINE.
+    Initial lifecycle defaults to OFFLINE and requires a stationary spindle.
     The positive stopping tolerance (RPM) is a numerical approximation to
     first-order speed decay, which otherwise never reaches zero exactly.
     """
@@ -42,7 +42,7 @@ class Machine:
         self, machine_id: str, configuration: MachineConfiguration,
         initial_state: MachineState, environment: Environment,
         *, initial_load: float = 0.0, initial_target_rpm: float | None = None,
-        stopping_tolerance_rpm: float = 1.0,
+        stopping_tolerance_rpm: float = 1.0, start_running: bool = False,
     ) -> None:
         if not isinstance(machine_id, str) or not machine_id.strip():
             raise ValueError("machine_id must be a non-empty string")
@@ -50,17 +50,22 @@ class Machine:
             raise TypeError("configuration must be MachineConfiguration")
         if not isinstance(initial_state, MachineState):
             raise TypeError("initial_state must be MachineState")
-        if initial_state.actual_rpm != 0:
+        if not isinstance(start_running, bool):
+            raise TypeError("start_running must be bool")
+        if not start_running and initial_state.actual_rpm != 0:
             raise ValueError("an OFFLINE machine must start at zero RPM")
         if not isinstance(environment, Environment):
             raise TypeError("environment must be Environment")
         target = configuration.nominal_rpm if initial_target_rpm is None else initial_target_rpm
-        OperatingInputs(target, initial_load, False)
+        OperatingInputs(target, initial_load, start_running)
+        if start_running and target == 0:
+            raise ValueError("a RUNNING machine requires a positive target RPM")
         nonnegative("stopping_tolerance_rpm", stopping_tolerance_rpm)
         if stopping_tolerance_rpm == 0:
             raise ValueError("stopping_tolerance_rpm must be positive")
         self._id = machine_id
         self._configuration = configuration
+        self._initial_lifecycle = Lifecycle.RUNNING if start_running else Lifecycle.OFFLINE
         self._initial_state = initial_state
         self._initial_environment = environment
         self._initial_load = initial_load
@@ -155,5 +160,5 @@ class Machine:
         self._load = self._initial_load
         self._target_rpm = self._initial_target_rpm
         self._environment = self._initial_environment
-        self._lifecycle = Lifecycle.OFFLINE
+        self._lifecycle = self._initial_lifecycle
         self._latest: StepResult | None = None

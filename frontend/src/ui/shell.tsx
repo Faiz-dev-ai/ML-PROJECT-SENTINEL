@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from 're
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Activity, Box, BrainCircuit, ChevronRight, Database, FlaskConical, Gauge, LayoutDashboard, Microscope, Radio, RotateCw, Settings2 } from 'lucide-react'
 import { liveStore, useLive } from '../live/store'
-import { useOperationPending } from '../live/operation'
+import { dismissStaleRejection, useOperationPending, useStaleRejection } from '../live/operation'
 import { Badge, Empty, Heading } from './components'
 import { clock, seconds, title } from './format'
 
@@ -58,6 +58,14 @@ function ConnectionBanner() {
     {connection !== 'connecting' && <button onClick={() => liveStore.retry()}><RotateCw size={14} /> Retry now</button>}
   </div>
 }
+function StaleCommandNotice() {
+  const rejection = useStaleRejection()
+  if (!rejection) return null
+  return <div className="banner">
+    <span role="alert">{rejection}</span>
+    <button onClick={dismissStaleRejection}>Dismiss</button>
+  </div>
+}
 function Experiments() {
   return <><Heading name="Experiments" area="Roadmap" />
     <section className="future-panel"><Microscope size={30} />
@@ -102,6 +110,7 @@ export function App() {
       <Context />
       <main id="workspace" ref={main} tabIndex={-1}>
         <ConnectionBanner />
+        <StaleCommandNotice />
         <RouteError key={location.pathname}><Suspense fallback={<p role="status" className="caption">Opening workspace…</p>}>
           <Routes>
             <Route index element={<Factory />} />

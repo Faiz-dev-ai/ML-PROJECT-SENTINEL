@@ -47,6 +47,7 @@ class IntelligenceSettings(BaseModel):
 
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+    allow_legacy_unguarded_commands: bool = Field(default=False, strict=True)
     machine_count: int = Field(default=2, ge=1, le=20, strict=True)
     sample_interval: float = Field(default=1.0, gt=0, allow_inf_nan=False)
     max_step_seconds: float = Field(default=60.0, gt=0, le=400, allow_inf_nan=False)
@@ -79,6 +80,7 @@ class Settings(BaseModel):
     @classmethod
     def from_env(cls):
         return cls(
+            allow_legacy_unguarded_commands=json.loads(os.getenv("SENTINEL_ALLOW_LEGACY_UNGUARDED_COMMANDS", "false")),
             machine_count=int(os.getenv("SENTINEL_MACHINE_COUNT", "2")),
             sample_interval=float(os.getenv("SENTINEL_SAMPLE_INTERVAL", "1")),
             max_step_seconds=float(os.getenv("SENTINEL_MAX_STEP_SECONDS", "60")),

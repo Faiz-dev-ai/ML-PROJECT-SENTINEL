@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from backend.config import IntelligenceSettings
 from backend.realtime.history import HistoryError, Record
-from backend.services.simulation import InferenceSnapshot, ServiceError, SimulationService
+from backend.services.simulation import INTERNAL_COMMAND, InferenceSnapshot, ServiceError, SimulationService
 from .client import IntelligenceClient, IntelligenceError
 from .safety import execute_command, rejection_reason
 from .schemas import (
@@ -46,8 +46,8 @@ class IntegrationService:
         with self._simulation.integration_guard():
             return self._status()
 
-    def set_mode(self, mode: Mode):
-        with self._simulation.integration_guard():
+    def set_mode(self, mode: Mode, *, generation=INTERNAL_COMMAND):
+        with self._simulation.integration_guard(generation):
             if mode == "autonomous" and not self._settings.allow_autonomous:
                 raise ServiceError(403, "autonomous_disabled", "Autonomous execution is disabled by server configuration")
             if mode != self._mode:
@@ -74,8 +74,8 @@ class IntegrationService:
                     if record.correlation.machine_id == machine_id]
 
     def infer(self, machine_id: str, *, expected: InferenceSnapshot | None = None,
-              permit=None) -> PredictionRecord:
-        with self._simulation.integration_guard():
+              permit=None, generation=INTERNAL_COMMAND) -> PredictionRecord:
+        with self._simulation.integration_guard(generation):
             if self._client is None:
                 self._simulation.read(machine_id)
                 raise ServiceError(503, "service_unconfigured", "Intelligence service is not configured")

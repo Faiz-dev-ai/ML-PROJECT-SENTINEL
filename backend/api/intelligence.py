@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 
+from backend.api.dependencies import Generation
 from backend.intelligence.schemas import (
     IntegrationStatus, InterventionRecord, ModeRequest, PredictionRecord,
 )
@@ -33,15 +34,15 @@ def mode(service: Integration):
 
 
 @router.patch("/intelligence/mode", response_model=IntegrationStatus)
-def set_mode(body: ModeRequest, service: Integration):
+def set_mode(body: ModeRequest, service: Integration, generation: Generation):
     """Select monitoring or explicitly permitted autonomous execution."""
-    return service.set_mode(body.mode)
+    return service.set_mode(body.mode, generation=generation)
 
 
 @router.post("/machines/{machine_id}/inference", response_model=PredictionRecord)
-def infer(machine_id: Identifier, service: Integration):
+def infer(machine_id: Identifier, service: Integration, generation: Generation):
     """Run one external inference and conditionally execute its command."""
-    return service.infer(machine_id)
+    return service.infer(machine_id, generation=generation)
 
 
 @router.get("/machines/{machine_id}/predictions/latest", response_model=PredictionRecord | None)

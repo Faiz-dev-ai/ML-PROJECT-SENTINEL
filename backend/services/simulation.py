@@ -16,6 +16,9 @@ from simulation.maintenance.maintenance import MaintenanceKind, MaintenancePlan
 from simulation.telemetry.service import TelemetrySample, TelemetryService
 
 
+INTERNAL_COMMAND = object()
+
+
 @dataclass(frozen=True)
 class InferenceSnapshot:
     generation: str
@@ -42,10 +45,10 @@ def build_factory(settings):
 
 
 class SimulationService:
-    def __init__(self, settings, history: HistoryStore | None = None):
+    def __init__(self, settings, history: HistoryStore | None = None, *, manager_factory=None):
         self.settings = settings
         self._lock = RLock()
-        self._manager = build_factory(settings)
+        self._manager = build_factory(settings) if manager_factory is None else manager_factory()
         self._telemetry = TelemetryService(settings.sample_interval)
         self._cache = {}
         self._sample(self._manager, self._telemetry, self._cache)
@@ -100,6 +103,11 @@ class SimulationService:
                  self._revision, self._sample_revision) = checkpoint
                 raise
 
+    def fault_snapshot(self, identifier):
+        """Internal plant diagnostics for experiment instrumentation."""
+        with self.integration_guard():
+            return self._machine(self._manager, identifier).get_state()
+
     def observable_flags(self, identifier):
         with self.integration_guard():
             snapshot = self._machine(self._manager, identifier).get_state()
@@ -107,10 +115,14 @@ class SimulationService:
                     snapshot.maintenance is not None)
 
     @contextmanager
-    def integration_guard(self):
+    def integration_guard(self, generation=INTERNAL_COMMAND):
         """Serialize integration decisions with simulator commands."""
         with self._lock:
             self._ensure_open()
+            if generation is None and not self.settings.allow_legacy_unguarded_commands:
+                raise ServiceError(428, "generation_required", "Supply the current X-Simulation-Generation header")
+            if generation is not INTERNAL_COMMAND and generation is not None and generation != self.generation:
+                raise ServiceError(412, "stale_generation", "The simulation was reset or restarted. Review the current state before submitting again.")
             yield
 
     def inference_snapshot(self, identifier: str) -> InferenceSnapshot:

@@ -26,12 +26,12 @@ export function MachineControl({ machine, generation }: { machine: Machine; gene
       setValidation('Requested load must be between 0 and 100%.'); return
     }
     setValidation('')
-    void op.run(() => api.controls(machine.machine_id, { load: load === undefined ? undefined : load / 100, rpm }), 'Backend accepted the control settings.', generation)
+    void op.run(() => api.controls(machine.machine_id, { load: load === undefined ? undefined : load / 100, rpm }, generation), 'Backend accepted the control settings.', generation)
   }
   return <Panel title="Machine controls" meta={<SlidersHorizontal className="quiet" size={17} aria-hidden="true" />}>
     <div className="actions">
       <button className="primary" disabled={op.disabled || !canStart} onClick={() =>
-        void op.run(() => api.machineAction(machine.machine_id, 'start'), 'Start accepted. Rotation changes as the simulation advances.', generation)}>
+        void op.run(() => api.machineAction(machine.machine_id, 'start', generation), 'Start accepted. Rotation changes as the simulation advances.', generation)}>
         <Play size={15} /> Start machine</button>
       <button disabled={op.disabled || machine.lifecycle !== 'RUNNING'} onClick={() => confirmStop(true)}><Square size={14} /> Stop machine</button>
     </div>
@@ -54,7 +54,7 @@ export function MachineControl({ machine, generation }: { machine: Machine; gene
     {stop && <Confirm heading="Stop this machine?" detail="Cutting disengages and the spindle decelerates as simulation time advances."
       action="Confirm stop" onCancel={() => confirmStop(false)} onConfirm={() => {
         confirmStop(false)
-        void op.run(() => api.machineAction(machine.machine_id, 'stop'), 'Stop accepted. Check actual RPM for deceleration.', generation)
+        void op.run(() => api.machineAction(machine.machine_id, 'stop', generation), 'Stop accepted. Check actual RPM for deceleration.', generation)
       }} />}
   </Panel>
 }

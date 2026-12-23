@@ -1,3 +1,4 @@
+import { generationHeader } from './generation'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { mkdir } from 'node:fs/promises'
@@ -17,7 +18,7 @@ type MachineView = { observation: { machine_id: string; lifecycle: string; reque
 const names = async (request: APIRequestContext) => ((await (await request.get(endpoint('/machines'))).json()) as MachineView[])
   .map(m => m.observation.machine_id).sort()
 const operation = async (request: APIRequestContext, path: string, data?: unknown, method = 'POST') => {
-  const response = await request.fetch(endpoint(path), { method, data })
+  const response = await request.fetch(endpoint(path), { method, data, headers: await generationHeader(request, origin) })
   expect(response.ok(), await response.text()).toBe(true)
   return response.json()
 }

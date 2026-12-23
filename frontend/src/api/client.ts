@@ -22,6 +22,7 @@ interface RequestOptions {
   body?: unknown
   query?: Parameters
   signal?: AbortSignal
+  generation?: string
 }
 export async function request<T>(path: string, schema: z.ZodType<T>, options: RequestOptions = {}): Promise<T> {
   const url = new URL(prefix + path, backend)
@@ -33,7 +34,11 @@ export async function request<T>(path: string, schema: z.ZodType<T>, options: Re
   try {
     response = await fetch(url, {
       method: options.method ?? 'GET', signal, cache: 'no-store', redirect: 'error',
-      ...(options.body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(options.body) }),
+      headers: {
+        ...(options.generation === undefined ? {} : { 'X-Simulation-Generation': options.generation }),
+        ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
     })
     try { payload = await response.json() } catch (error) {
       if (signal.aborted) throw error
@@ -68,18 +73,18 @@ export const api = {
     }
     return page
   },
-  scheduler: (action: 'play' | 'pause' | 'resume') => request('/scheduler/' + action, contract.scheduler, { method: 'POST' }),
-  configure: (body: z.input<typeof contract.schedulerInput>) =>
-    request('/scheduler', contract.scheduler, { method: 'PATCH', body: contract.schedulerInput.parse(body) }),
-  step: (seconds: number) => request('/simulation/step', contract.simulationView, { method: 'POST', body: { seconds } }),
-  reset: () => request('/simulation/reset', contract.simulationView, { method: 'POST' }),
-  machineAction: (id: string, action: 'start' | 'stop') =>
-    request(machinePath(id) + '/' + action, contract.machineView, { method: 'POST' }),
-  controls: (id: string, body: z.input<typeof contract.controlInput>) =>
-    request(machinePath(id) + '/controls', contract.machineView, { method: 'PATCH', body: contract.controlInput.parse(body) }),
-  fault: (id: string, body: z.input<typeof contract.faultInput>) =>
-    request(machinePath(id) + '/faults', contract.machineView, { method: 'POST', body: contract.faultInput.parse(body) }),
-  maintenance: (id: string, body: z.input<typeof contract.maintenanceInput>) =>
-    request(machinePath(id) + '/maintenance', contract.machineView, { method: 'POST', body: contract.maintenanceInput.parse(body) }),
-  infer: (id: string) => request(machinePath(id) + '/inference', contract.prediction, { method: 'POST' }),
+  scheduler: (action: 'play' | 'pause' | 'resume', generation: string) => request('/scheduler/' + action, contract.scheduler, { method: 'POST', generation }),
+  configure: (body: z.input<typeof contract.schedulerInput>, generation: string) =>
+    request('/scheduler', contract.scheduler, { method: 'PATCH', generation, body: contract.schedulerInput.parse(body) }),
+  step: (seconds: number, generation: string) => request('/simulation/step', contract.simulationView, { method: 'POST', generation, body: { seconds } }),
+  reset: (generation: string) => request('/simulation/reset', contract.simulationView, { method: 'POST', generation }),
+  machineAction: (id: string, action: 'start' | 'stop', generation: string) =>
+    request(machinePath(id) + '/' + action, contract.machineView, { method: 'POST', generation }),
+  controls: (id: string, body: z.input<typeof contract.controlInput>, generation: string) =>
+    request(machinePath(id) + '/controls', contract.machineView, { method: 'PATCH', generation, body: contract.controlInput.parse(body) }),
+  fault: (id: string, body: z.input<typeof contract.faultInput>, generation: string) =>
+    request(machinePath(id) + '/faults', contract.machineView, { method: 'POST', generation, body: contract.faultInput.parse(body) }),
+  maintenance: (id: string, body: z.input<typeof contract.maintenanceInput>, generation: string) =>
+    request(machinePath(id) + '/maintenance', contract.machineView, { method: 'POST', generation, body: contract.maintenanceInput.parse(body) }),
+  infer: (id: string, generation: string) => request(machinePath(id) + '/inference', contract.prediction, { method: 'POST', generation }),
 }

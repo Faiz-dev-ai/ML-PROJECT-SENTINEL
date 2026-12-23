@@ -18,6 +18,9 @@ S = P + "/simulation"
 I = P + "/intelligence"
 
 
+pytestmark = pytest.mark.usefixtures("legacy_local_api")
+
+
 def step(client, seconds):
     response = client.post(S + "/step", json={"seconds": seconds})
     assert response.status_code == 200, response.text
@@ -36,7 +39,7 @@ def autonomous(client):
 def fixture_app(handler=None, **settings):
     config = IntelligenceSettings(base_url="https://fixture.invalid", allow_autonomous=True, **settings)
     client = FixtureClient(config, handler or (lambda _, data: httpx.Response(200, json=fixture_prediction(data))))
-    app = create_app(Settings(intelligence=config), intelligence_client_factory=lambda: client)
+    app = create_app(Settings(allow_legacy_unguarded_commands=True, intelligence=config), intelligence_client_factory=lambda: client)
     return TestClient(app), client
 
 

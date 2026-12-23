@@ -52,14 +52,14 @@ export async function runDemo(plan: DemoPlan, signal: AbortSignal, onAccepted: (
     if (!canPrepareDemo(initial, plan.machineId) || original?.operating_load !== plan.priorLoad || original.commanded_rpm !== plan.priorRPM) {
       throw new Error('The machine or its requested settings changed since review.')
     }
-    const { scenario, machineId } = plan
-    await step('Control settings', () => commands.controls(machineId, { load: scenario.load, rpm: scenario.rpm }))
+    const { scenario, machineId, generation } = plan
+    await step('Control settings', () => commands.controls(machineId, { load: scenario.load, rpm: scenario.rpm }, generation))
     if (scenario.fault) {
       const { delay, ...fault } = scenario.fault
-      await step('Fault scheduled', () => commands.fault(machineId, { ...fault, injection_time: plan.time + delay, fault_id: plan.faultId }))
+      await step('Fault scheduled', () => commands.fault(machineId, { ...fault, injection_time: plan.time + delay, fault_id: plan.faultId }, generation))
     }
-    await step('Machine started', () => commands.machineAction(machineId, 'start'))
-    await step('Playback started', () => commands.scheduler('play'))
+    await step('Machine started', () => commands.machineAction(machineId, 'start', generation))
+    await step('Playback started', () => commands.scheduler('play', generation))
     if (signal.aborted) return { status: 'cancelled', accepted, detail: 'Playback was accepted before cancellation could take effect. Use Pause or Stop machine as needed.' }
     currentRun()
     return { status: 'completed', accepted, detail: 'The backend accepted the scenario. Watch the live machine readings for the actual outcome.' }

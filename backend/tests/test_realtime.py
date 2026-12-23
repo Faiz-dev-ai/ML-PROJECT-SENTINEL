@@ -41,7 +41,7 @@ def eventually(action, condition, timeout=4):
 
 
 def test_history_restart_reset_and_pagination(tmp_path):
-    settings = Settings(history_database=str(tmp_path / "history.sqlite3"), machine_count=1)
+    settings = Settings(allow_legacy_unguarded_commands=True, history_database=str(tmp_path / "history.sqlite3"), machine_count=1)
     with TestClient(create_app(settings)) as client:
         first_run = client.get(HISTORY + "runs").json()["items"][0]["run_id"]
         first = client.get(SCHED).json()["generation"]
@@ -102,7 +102,7 @@ def test_history_rejects_unknown_schema_without_creating_run(tmp_path):
 
 
 def test_multimachine_tick_storage_failure_is_atomic():
-    app = create_app(Settings(machine_count=2, sample_interval=1))
+    app = create_app(Settings(allow_legacy_unguarded_commands=True, machine_count=2, sample_interval=1))
     with TestClient(app) as client:
         for identifier in ("machine_001", "machine_002"):
             post(client, ROOT + f"/machines/{identifier}/start")
@@ -119,7 +119,7 @@ def test_multimachine_tick_storage_failure_is_atomic():
 
 
 def test_failed_reset_storage_leaves_live_state_intact():
-    app = create_app(Settings(machine_count=1))
+    app = create_app(Settings(allow_legacy_unguarded_commands=True, machine_count=1))
     with TestClient(app) as client:
         post(client, MACHINE + "/start")
         post(client, STEP, {"seconds": 2})
@@ -134,7 +134,7 @@ def test_failed_reset_storage_leaves_live_state_intact():
 
 
 def test_event_history_uses_observable_events():
-    with TestClient(create_app(Settings(machine_count=1))) as client:
+    with TestClient(create_app(Settings(allow_legacy_unguarded_commands=True, machine_count=1))) as client:
         post(client, MACHINE + "/faults", {
             "fault_id": "hidden-id", "kind": "COOLING", "severity": .2, "injection_time": 1,
         })
@@ -151,7 +151,7 @@ def test_event_history_uses_observable_events():
 
 
 def test_play_pause_resume_speed_manual_conflict_and_shutdown():
-    app = create_app(Settings(machine_count=1, sample_interval=.25))
+    app = create_app(Settings(allow_legacy_unguarded_commands=True, machine_count=1, sample_interval=.25))
     with TestClient(app) as client:
         worker = app.state.playback
         assert client.get(SCHED).json()["playing"] is False
@@ -186,7 +186,7 @@ def test_play_pause_resume_speed_manual_conflict_and_shutdown():
 
 
 def test_websocket_clients_order_and_reconnect():
-    with TestClient(create_app(Settings(machine_count=1))) as client:
+    with TestClient(create_app(Settings(allow_legacy_unguarded_commands=True, machine_count=1))) as client:
         with client.websocket_connect(STREAM) as first, client.websocket_connect(STREAM) as second:
             a, b = first.receive_json(), second.receive_json()
             assert a == b and a["type"] == "snapshot" and a["sequence"] == 1
@@ -226,7 +226,7 @@ def test_slow_websocket_coalesces_and_resyncs(monkeypatch):
         return await original(socket, data)
 
     monkeypatch.setattr(WebSocket, "send_text", delayed)
-    app = create_app(Settings(machine_count=1))
+    app = create_app(Settings(allow_legacy_unguarded_commands=True, machine_count=1))
     with TestClient(app) as client, client.websocket_connect(STREAM + "?fixture_slow=1") as slow:
         try:
             assert waiting.wait(2)
@@ -248,7 +248,7 @@ def test_slow_websocket_coalesces_and_resyncs(monkeypatch):
 def intelligence_app(handler, **settings):
     config = IntelligenceSettings(base_url="https://fixture.invalid", allow_autonomous=True)
     client = FixtureClient(config, handler)
-    app = create_app(Settings(machine_count=1, sample_interval=.25, playback_step=.25,
+    app = create_app(Settings(allow_legacy_unguarded_commands=True, machine_count=1, sample_interval=.25, playback_step=.25,
                               intelligence=config, **settings), intelligence_client_factory=lambda: client)
     return app, client
 
@@ -352,7 +352,7 @@ def test_inference_outcome_write_failure_rolls_back_intervention():
 
 
 def test_failed_automatic_tick_pauses_without_publishing_candidate():
-    app = create_app(Settings(machine_count=1))
+    app = create_app(Settings(allow_legacy_unguarded_commands=True, machine_count=1))
     with TestClient(app) as client:
         post(client, MACHINE + "/start")
         store = app.state.simulation.history
@@ -368,7 +368,7 @@ def test_failed_automatic_tick_pauses_without_publishing_candidate():
 
 
 def test_failure_history_survives_reset():
-    with TestClient(create_app(Settings(machine_count=1))) as client:
+    with TestClient(create_app(Settings(allow_legacy_unguarded_commands=True, machine_count=1))) as client:
         post(client, MACHINE + "/start")
         for _ in range(6):
             post(client, STEP, {"seconds": 60})

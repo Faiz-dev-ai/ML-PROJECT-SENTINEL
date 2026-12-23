@@ -1,3 +1,4 @@
+import { generationHeader } from './generation'
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { mkdir } from 'node:fs/promises'
@@ -190,7 +191,7 @@ test('stream disconnect marks data stale and reconnects to a real snapshot', asy
 })
 
 test('a silent snapshot stream preserves its receipt time until reconnection', async ({ page, request }) => {
-  expect((await request.post(origin + '/api/v1/simulation/reset')).ok()).toBe(true)
+  expect((await request.post(origin + '/api/v1/simulation/reset', { headers: await generationHeader(request, origin) })).ok()).toBe(true)
   let withheld = 0
   let blockUpdates = false
   let close: (() => void) | undefined
@@ -207,7 +208,7 @@ test('a silent snapshot stream preserves its receipt time until reconnection', a
   const stamp = await receipt.getAttribute('datetime')
   expect(stamp).toBeTruthy()
   blockUpdates = true
-  expect((await request.post(origin + '/api/v1/simulation/step', { data: { seconds: 2 } })).ok()).toBe(true)
+  expect((await request.post(origin + '/api/v1/simulation/step', { data: { seconds: 2 }, headers: await generationHeader(request, origin) })).ok()).toBe(true)
   await expect.poll(() => withheld).toBeGreaterThan(0)
   await expect(page.getByText('Stream connected', { exact: true })).toBeVisible()
   await expect(receipt).toHaveAttribute('datetime', stamp!)
@@ -218,13 +219,13 @@ test('a silent snapshot stream preserves its receipt time until reconnection', a
   await expect(receipt).not.toHaveAttribute('datetime', stamp!)
 })
 
-test('remote reset dismisses old confirmation and suppresses an old command acknowledgement', async ({ page, request }) => {
-  expect((await request.post(origin + '/api/v1/simulation/reset')).ok()).toBe(true)
+test('remote reset dismisses old confirmation and rejects a delayed browser command', async ({ page, request }) => {
+  expect((await request.post(origin + '/api/v1/simulation/reset', { headers: await generationHeader(request, origin) })).ok()).toBe(true)
   await connected(page)
   await navigate(page, 'Simulation lab')
   await page.getByRole('button', { name: 'Reset simulation' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
-  expect((await request.post(origin + '/api/v1/simulation/reset')).ok()).toBe(true)
+  expect((await request.post(origin + '/api/v1/simulation/reset', { headers: await generationHeader(request, origin) })).ok()).toBe(true)
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
   await navigate(page, 'Overview')
@@ -244,19 +245,23 @@ test('remote reset dismisses old confirmation and suppresses an old command ackn
     await page.getByRole('button', { name: 'Apply controls' }).click()
     await expect.poll(() => intercepted).toBe(true)
     const before = await (await request.get(origin + '/api/v1/scheduler')).json()
-    expect((await request.post(origin + '/api/v1/simulation/reset')).ok()).toBe(true)
+    expect((await request.post(origin + '/api/v1/simulation/reset', { headers: await generationHeader(request, origin) })).ok()).toBe(true)
     await expect(load).toHaveValue('')
     const after = await (await request.get(origin + '/api/v1/scheduler')).json()
     expect(after.generation).not.toBe(before.generation)
     const acknowledgement = page.waitForResponse(r => r.url().endsWith('/controls') && r.request().method() === 'PATCH')
     release()
-    expect((await acknowledgement).status()).toBe(200)
+    const rejected = await acknowledgement
+    expect(rejected.status()).toBe(412)
+    expect((await rejected.json()).error.code).toBe('stale_generation')
+    expect(rejected.request().headers()['x-simulation-generation']).toBe(before.generation)
+    await expect(page.getByRole('alert')).toContainText('Review the current state before submitting again.')
     const result: MachineEntry = await (await request.get(origin + '/api/v1/machines/' + machine)).json()
-    expect(result.observation.requested_load).toBe(.62)
+    expect(result.observation.requested_load).toBe(.5)
     expect((await (await request.get(origin + '/api/v1/scheduler')).json()).generation).toBe(after.generation)
     await expect(page.getByText('Awaiting backend confirmation')).toHaveCount(0)
     await expect(page.getByText('Backend accepted the control settings.')).toHaveCount(0)
-    await expect(load).toHaveAttribute('placeholder', '62')
+    await expect(load).toHaveAttribute('placeholder', '50')
   } finally {
     release()
   }

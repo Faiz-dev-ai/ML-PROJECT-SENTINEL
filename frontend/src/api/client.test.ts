@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { request } from './client'
+import { api, request } from './client'
 import { controlInput, faultInput, maintenanceInput, schedulerInput } from './contracts'
 
 it('surfaces structured simulator errors without treating them as success', async () => {
@@ -28,4 +28,18 @@ it('validates operational payloads against backend input bounds', () => {
   expect(schedulerInput.safeParse({ speed: 16.01, step_seconds: .01, inference_enabled: true, inference_interval: 1 }).success).toBe(false)
   expect(faultInput.safeParse({ fault_id: 'invalid id', kind: 'TOOL', severity: .1, injection_time: 2, progression_rate: 0 }).success).toBe(false)
   expect(maintenanceInput.safeParse({ kind: 'REPLACE_TOOL', duration_seconds: 0 }).success).toBe(false)
+})
+
+it('sends the reviewed generation and reports stale rejection without retrying', async () => {
+  const fetch = vi.spyOn(globalThis, 'fetch').mockReset().mockResolvedValue(new Response(JSON.stringify({
+    error: { code: 'stale_generation', message: 'Review the current state before submitting again.' },
+  }), { status: 412 }))
+  const generation = 'a'.repeat(32)
+  await expect(api.controls('machine_001', { load: .8 }, generation)).rejects.toMatchObject({
+    status: 412, code: 'stale_generation',
+  })
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(fetch.mock.calls[0]?.[1]).toMatchObject({
+    method: 'PATCH', headers: { 'X-Simulation-Generation': generation, 'Content-Type': 'application/json' },
+  })
 })

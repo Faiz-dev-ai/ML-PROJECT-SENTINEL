@@ -1,6 +1,6 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends
-from backend.api.dependencies import service
+from backend.api.dependencies import Generation, service
 from backend.api.realtime import Player
 from backend.schemas import (
     Identifier, StepRequest, ControlsRequest, FaultRequest, MaintenanceRequest,
@@ -26,15 +26,17 @@ def simulation(app: Service):
 
 
 @router.post("/api/v1/simulation/step", response_model=SimulationView)
-def step(request: StepRequest, player: Player):
+def step(request: StepRequest, player: Player, generation: Generation):
     """Advance all machines atomically and sample telemetry when due."""
-    return player.manual_step(request)
+    with player.simulation.integration_guard(generation):
+        return player.manual_step(request)
 
 
 @router.post("/api/v1/simulation/reset", response_model=SimulationView)
-def reset(player: Player):
+def reset(player: Player, generation: Generation):
     """Reset physics, clock and sensor streams. Injected fault schedules replay."""
-    return player.reset()
+    with player.simulation.integration_guard(generation):
+        return player.reset()
 
 
 @router.get("/api/v1/machines", response_model=list[MachineView])
@@ -50,21 +52,24 @@ def machine(machine_id: Identifier, app: Service):
 
 
 @router.post("/api/v1/machines/{machine_id}/start", response_model=MachineView)
-def start(machine_id: Identifier, app: Service):
+def start(machine_id: Identifier, app: Service, generation: Generation):
     """Request RUNNING from an eligible OFFLINE machine."""
-    return app.execute("start", machine_id)
+    with app.integration_guard(generation):
+        return app.execute("start", machine_id)
 
 
 @router.post("/api/v1/machines/{machine_id}/stop", response_model=MachineView)
-def stop(machine_id: Identifier, app: Service):
+def stop(machine_id: Identifier, app: Service, generation: Generation):
     """Disengage cutting and request spindle deceleration."""
-    return app.execute("stop", machine_id)
+    with app.integration_guard(generation):
+        return app.execute("stop", machine_id)
 
 
 @router.patch("/api/v1/machines/{machine_id}/controls", response_model=MachineView)
-def controls(machine_id: Identifier, request: ControlsRequest, app: Service):
+def controls(machine_id: Identifier, request: ControlsRequest, app: Service, generation: Generation):
     """Apply load and/or RPM together. Example body is {"load": 0.6, "rpm": 1500}."""
-    return app.execute("controls", machine_id, request)
+    with app.integration_guard(generation):
+        return app.execute("controls", machine_id, request)
 
 
 @router.get("/api/v1/machines/{machine_id}/telemetry", response_model=TelemetryView)
@@ -74,12 +79,14 @@ def telemetry(machine_id: Identifier, app: Service):
 
 
 @router.post("/api/v1/machines/{machine_id}/faults", response_model=MachineView)
-def faults(machine_id: Identifier, request: FaultRequest, app: Service):
+def faults(machine_id: Identifier, request: FaultRequest, app: Service, generation: Generation):
     """Schedule a fault at absolute simulation seconds. IDs must be unique per machine."""
-    return app.execute("faults", machine_id, request)
+    with app.integration_guard(generation):
+        return app.execute("faults", machine_id, request)
 
 
 @router.post("/api/v1/machines/{machine_id}/maintenance", response_model=MachineView)
-def maintenance(machine_id: Identifier, request: MaintenanceRequest, app: Service):
+def maintenance(machine_id: Identifier, request: MaintenanceRequest, app: Service, generation: Generation):
     """Begin timed maintenance while OFFLINE or FAILED with zero actual RPM."""
-    return app.execute("maintenance", machine_id, request)
+    with app.integration_guard(generation):
+        return app.execute("maintenance", machine_id, request)

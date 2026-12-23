@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Query, WebSocket, WebSocketDisconnect
 
+from backend.api.dependencies import Generation
 from backend.schemas import Identifier
 from backend.services.simulation import ServiceError
 from backend.realtime.history import HistoryError
@@ -32,23 +33,27 @@ def scheduler(player: Player):
 
 
 @router.post("/scheduler/play", response_model=PlaybackStatus)
-def play(player: Player):
-    return player.play()
+def play(player: Player, generation: Generation):
+    with player.simulation.integration_guard(generation):
+        return player.play()
 
 
 @router.post("/scheduler/pause", response_model=PlaybackStatus)
-def pause(player: Player):
-    return player.pause()
+def pause(player: Player, generation: Generation):
+    with player.simulation.integration_guard(generation):
+        return player.pause()
 
 
 @router.post("/scheduler/resume", response_model=PlaybackStatus)
-def resume(player: Player):
-    return player.play()
+def resume(player: Player, generation: Generation):
+    with player.simulation.integration_guard(generation):
+        return player.play()
 
 
 @router.patch("/scheduler", response_model=PlaybackStatus)
-def configure(body: PlaybackRequest, player: Player):
-    return player.configure(body)
+def configure(body: PlaybackRequest, player: Player, generation: Generation):
+    with player.simulation.integration_guard(generation):
+        return player.configure(body)
 
 
 def _page(rows, limit):

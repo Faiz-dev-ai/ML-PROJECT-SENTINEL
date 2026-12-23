@@ -1,3 +1,4 @@
+import { generationHeader } from './generation'
 import { expect, test, type Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { PerspectiveCamera, Vector3 } from 'three'
@@ -227,7 +228,7 @@ test('offers touch controls and suspends visual spindle motion under reduced mot
 })
 
 test('prevents duplicate demonstration launch and cancels after an acknowledged in-flight command', async ({ page, request }) => {
-  expect((await request.post(origin + '/api/v1/simulation/reset')).ok()).toBe(true)
+  expect((await request.post(origin + '/api/v1/simulation/reset', { headers: await generationHeader(request, origin) })).ok()).toBe(true)
   await page.goto('/')
   await expect(page.getByText('Stream connected', { exact: true })).toBeVisible()
   const machine = page.getByRole('region', { name: 'Discovered factory machines' }).locator('li').last()

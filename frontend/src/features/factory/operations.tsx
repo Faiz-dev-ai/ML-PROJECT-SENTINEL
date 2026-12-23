@@ -29,14 +29,14 @@ export function FactoryPlayback({ showSelected }: { showSelected?: () => void })
       return
     }
     setValidation('')
-    if (kind === 'speed') void op.run(() => api.configure({ speed: number }), 'Playback speed accepted.', scheduler.generation)
-    else void op.run(() => api.step(number), 'Manual step accepted.', scheduler.generation)
+    if (kind === 'speed') void op.run(() => api.configure({ speed: number }, scheduler.generation), 'Playback speed accepted.', scheduler.generation)
+    else void op.run(() => api.step(number, scheduler.generation), 'Manual step accepted.', scheduler.generation)
   }
   return <section className="factory-playback" aria-label="Factory playback">
     <div className="actions">
       <button className="primary" disabled={op.disabled || (!scheduler.playing && unsafePlayback)} onClick={() => {
-        if (scheduler.playing) void op.run(async () => { await api.scheduler('pause'); setPaused(true) }, 'Playback paused.', scheduler.generation)
-        else void op.run(() => api.scheduler(resuming ? 'resume' : 'play'), 'Playback accepted.', scheduler.generation)
+        if (scheduler.playing) void op.run(async () => { await api.scheduler('pause', scheduler.generation); setPaused(true) }, 'Playback paused.', scheduler.generation)
+        else void op.run(() => api.scheduler(resuming ? 'resume' : 'play', scheduler.generation), 'Playback accepted.', scheduler.generation)
       }}>{scheduler.playing ? 'Pause' : resuming ? 'Resume' : 'Play'}</button>
       <span className="mono">{seconds(scheduler.simulation_time)} · {value(scheduler.speed)}×</span>
       <Link className="button" to="/simulation">Simulation lab</Link>
@@ -65,7 +65,7 @@ export function FactoryPlayback({ showSelected }: { showSelected?: () => void })
       detail="Playback pauses and a new generation starts at zero. Existing fault schedules replay and persisted history remains available."
       onCancel={() => setReset(false)} onConfirm={() => {
         setReset(false)
-        void op.run(api.reset, 'Simulation reset accepted.', scheduler.generation, true)
+        void op.run(() => api.reset(scheduler.generation), 'Simulation reset accepted.', scheduler.generation, true)
       }} />}
   </section>
 }
