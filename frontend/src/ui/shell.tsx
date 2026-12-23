@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { Activity, Box, BrainCircuit, ChevronRight, Database, FlaskConical, Gauge, LayoutDashboard, Microscope, Radio, RotateCw, Settings2 } from 'lucide-react'
+import { Activity, Box, BrainCircuit, ChevronRight, Database, FlaskConical, Gauge, LayoutDashboard, Microscope, Radio, RotateCw, Settings2, Sparkles } from 'lucide-react'
 import { liveStore, useLive, type Connection } from '../live/store'
 import { dismissStaleRejection, useOperationPending, useStaleRejection } from '../live/operation'
 import { Badge, Empty, Heading } from './components'
@@ -13,6 +13,7 @@ const Simulation = lazy(() => import('../features/simulation'))
 const History = lazy(() => import('../features/history'))
 const Factory = lazy(() => import('../features/factory'))
 const Experiments = lazy(() => import('../features/experiments'))
+const KineticStudio = lazy(() => import('../features/kinetic'))
 const workspace = [
   { to: '/', label: 'Factory', icon: Box },
   { to: '/overview', label: 'Overview', icon: LayoutDashboard },
@@ -21,6 +22,7 @@ const workspace = [
   { to: '/simulation', label: 'Simulation lab', icon: FlaskConical },
   { to: '/history', label: 'History', icon: Database },
   { to: '/experiments', label: 'Experiments', icon: Microscope },
+  { to: '/kinetic', label: 'Kinetic studio', icon: Sparkles },
 ]
 const connectionLabels: Record<Connection, string> = {
   connecting: 'Connecting', live: 'Stream connected', stale: 'Stream stale',
@@ -90,6 +92,15 @@ export function App() {
     window.scrollTo(0, 0)
     main.current?.focus({ preventScroll: true })
   }, [location.pathname])
+  if (location.pathname === '/kinetic') {
+    return (
+      <RouteError key="/kinetic">
+        <Suspense fallback={<div style={{ height: '100dvh', display: 'grid', placeItems: 'center', background: '#070b10', color: '#d8c2a2', fontFamily: 'var(--mono)', fontSize: 12 }}>OPENING KINETIC STUDIO…</div>}>
+          <KineticStudio />
+        </Suspense>
+      </RouteError>
+    )
+  }
   return <div className="layout">
     <a href="#workspace" className="skip-link" onClick={e => { e.preventDefault(); main.current?.focus() }}>Skip to content</a>
     <aside className="sidebar">

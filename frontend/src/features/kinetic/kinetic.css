@@ -1,0 +1,517 @@
+/*
+ * Project SENTINEL — KINETIC MATTER (Stage 1 Creative Direction)
+ * Full-viewport editorial showcase styling.
+ * Zero dashboard cards, zero sidebar chrome, pure atmospheric optical depth.
+ */
+.km-root {
+  --km-ink: #f2ece3;
+  --km-pearl: rgba(242, 236, 227, 0.86);
+  --km-muted: rgba(206, 198, 186, 0.62);
+  --km-champagne: #d8c2a2;
+  --km-copper: #c88358;
+  --km-petrol: #2a5566;
+  --km-line: rgba(216, 194, 162, 0.16);
+  --km-glass: rgba(11, 17, 24, 0.62);
+
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(circle at 68% 42%, #1a2733 0%, #0e161f 48%, #070b10 100%);
+  color: var(--km-ink);
+  font-family: var(--sans);
+  user-select: none;
+  isolation: isolate;
+}
+
+/* Full-bleed WebGL canvas */
+.km-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.km-canvas-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: grab;
+}
+.km-canvas-wrap canvas:active {
+  cursor: grabbing;
+}
+
+/* Subtle architectural vignette & bottom optical fade */
+.km-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 70% at 62% 46%, transparent 32%, rgba(6, 10, 15, 0.52) 100%),
+    linear-gradient(180deg, rgba(7, 11, 16, 0.45) 0%, transparent 18%, transparent 74%, rgba(6, 9, 14, 0.72) 100%);
+}
+
+/* Monumental background editorial wordmark layered behind the sculpture */
+.km-hero-wordmark {
+  position: absolute;
+  z-index: 0;
+  left: clamp(20px, 4vw, 68px);
+  top: clamp(72px, 12vh, 140px);
+  pointer-events: none;
+  display: grid;
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: clamp(64px, 11.8vw, 198px);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(216, 194, 162, 0.14);
+}
+.km-hero-wordmark span:last-child {
+  color: rgba(242, 236, 227, 0.035);
+  -webkit-text-stroke: 1px rgba(176, 204, 224, 0.10);
+}
+
+/* Minimal top spatial bar */
+.km-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(16px, 2.4vw, 30px) clamp(20px, 3.4vw, 48px);
+  pointer-events: none;
+}
+.km-topbar > * {
+  pointer-events: auto;
+}
+.km-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--km-ink);
+  text-decoration: none;
+}
+.km-brand strong {
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  font-weight: 800;
+}
+.km-brand span {
+  font: 10px var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--km-champagne);
+  opacity: 0.85;
+}
+
+.km-nav-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--km-glass);
+  border: 1px solid var(--km-line);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.km-nav-pills button,
+.km-nav-pills a {
+  min-height: 32px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--km-muted);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+.km-nav-pills button:hover,
+.km-nav-pills a:hover {
+  color: var(--km-ink);
+  background: rgba(242, 236, 227, 0.06);
+  border-color: transparent;
+}
+.km-nav-pills button[aria-pressed='true'] {
+  color: #10151c;
+  background: var(--km-champagne);
+  border-color: var(--km-champagne);
+  font-weight: 600;
+}
+.km-console-link {
+  color: var(--km-champagne) !important;
+  border-left: 1px solid var(--km-line) !important;
+  border-radius: 0 999px 999px 0 !important;
+  padding-left: 14px !important;
+  margin-left: 2px;
+}
+
+/* Asymmetrical left editorial block */
+.km-editorial {
+  position: absolute;
+  left: clamp(20px, 3.4vw, 48px);
+  top: clamp(92px, 23vh, 215px);
+  z-index: 4;
+  max-width: clamp(240px, 28vw, 420px);
+  pointer-events: none;
+  display: grid;
+  gap: 14px;
+}
+.km-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 10px var(--mono);
+  letter-spacing: 0.20em;
+  text-transform: uppercase;
+  color: var(--km-champagne);
+}
+.km-eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--km-champagne);
+  opacity: 0.72;
+}
+.km-title {
+  margin: 0;
+  font-size: clamp(42px, 5.2vw, 84px);
+  line-height: 0.92;
+  letter-spacing: -0.052em;
+  font-weight: 760;
+  color: var(--km-ink);
+  text-wrap: balance;
+}
+.km-subtitle {
+  font-size: clamp(13px, 1.05vw, 15px);
+  line-height: 1.55;
+  color: var(--km-pearl);
+  max-width: 32ch;
+}
+.km-spec {
+  font: 10px/1.6 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--km-muted);
+}
+
+/* Subtle telemetry / illustrative truth pill on right edge */
+.km-status-corner {
+  position: absolute;
+  right: clamp(20px, 3.4vw, 48px);
+  top: clamp(78px, 11vh, 110px);
+  z-index: 4;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  pointer-events: none;
+  text-align: right;
+}
+.km-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(11, 17, 24, 0.56);
+  border: 1px solid var(--km-line);
+  font: 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--km-pearl);
+}
+.km-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--km-champagne);
+}
+.km-dot.live {
+  background: #8ee0b0;
+  box-shadow: 0 0 10px rgba(142, 224, 176, 0.7);
+}
+.km-rpm-readout {
+  font: 500 22px/1.1 var(--mono);
+  letter-spacing: -0.03em;
+  color: var(--km-ink);
+  font-variant-numeric: tabular-nums;
+}
+.km-rpm-readout small {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--km-muted);
+  margin-left: 5px;
+}
+
+/* Projected 3D Engineering Annotations */
+.km-annotations {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+.km-callout {
+  position: absolute;
+  transform: translate(12px, -50%);
+  display: grid;
+  gap: 3px;
+  max-width: 224px;
+  padding: 8px 11px;
+  border-left: 1px solid var(--km-champagne);
+  background: linear-gradient(90deg, rgba(10, 15, 22, 0.80) 0%, rgba(10, 15, 22, 0.40) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.km-callout::before {
+  content: '';
+  position: absolute;
+  left: -19px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: var(--km-champagne);
+  box-shadow: 0 0 0 4px rgba(216, 194, 162, 0.22);
+}
+.km-callout-right {
+  transform: translate(16px, -50%);
+}
+.km-callout-left {
+  transform: translate(calc(-100% - 16px), -50%);
+  border-left: 0;
+  border-right: 1px solid var(--km-champagne);
+  text-align: right;
+  background: linear-gradient(270deg, rgba(10, 15, 22, 0.80) 0%, rgba(10, 15, 22, 0.40) 100%);
+}
+.km-callout-left::before {
+  left: auto;
+  right: -19px;
+}
+.km-callout-tag {
+  font: 9px var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--km-champagne);
+}
+.km-callout strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--km-ink);
+  line-height: 1.2;
+}
+.km-callout p {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--km-muted);
+}
+
+/* Floating bottom precision control dock */
+.km-dock {
+  position: absolute;
+  bottom: clamp(16px, 2.8vh, 32px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  padding: 7px 12px;
+  max-width: calc(100vw - 28px);
+  overflow-x: auto;
+  border-radius: 14px;
+  background: var(--km-glass);
+  border: 1px solid var(--km-line);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+.km-dock-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.km-dock-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--km-line);
+  flex-shrink: 0;
+}
+.km-dock button {
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--km-muted);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+.km-dock button:hover {
+  color: var(--km-ink);
+  background: rgba(242, 236, 227, 0.08);
+  border-color: transparent;
+}
+.km-dock button[aria-pressed='true'] {
+  color: var(--km-champagne);
+  background: rgba(216, 194, 162, 0.14);
+  border-color: rgba(216, 194, 162, 0.38);
+}
+
+/* Hairline explode slider */
+.km-slider-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 6px;
+  font: 10px var(--mono);
+  letter-spacing: 0.10em;
+  color: var(--km-muted);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.km-slider-wrap input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 88px;
+  height: 2px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(216, 194, 162, 0.28);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.km-slider-wrap input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--km-champagne);
+  border: 2px solid #0e141c;
+}
+.km-slider-val {
+  min-width: 30px;
+  color: var(--km-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Optional floating render performance telemetry panel */
+.km-stats {
+  position: absolute;
+  right: clamp(20px, 3.4vw, 48px);
+  top: clamp(122px, 17vh, 160px);
+  z-index: 5;
+  display: grid;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(9, 14, 20, 0.78);
+  border: 1px solid var(--km-line);
+  backdrop-filter: blur(14px);
+  font: 10px/1.55 var(--mono);
+  color: var(--km-muted);
+  text-align: right;
+  max-width: min(320px, calc(100vw - 40px));
+}
+.km-stats strong {
+  color: var(--km-champagne);
+  letter-spacing: 0.1em;
+}
+
+/* Loading & fallback overlay */
+.km-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 28px;
+  background: radial-gradient(circle at 50% 45%, #16222d 0%, #090d13 78%);
+}
+.km-overlay h2 {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  color: var(--km-ink);
+}
+.km-overlay p {
+  max-width: 44ch;
+  color: var(--km-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 860px) {
+  .km-topbar {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .km-nav-pills {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .km-nav-pills button,
+  .km-nav-pills a {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 9.5px;
+    white-space: nowrap;
+  }
+  .km-console-link {
+    padding-left: 10px !important;
+  }
+  .km-editorial {
+    top: 108px;
+    left: 16px;
+    max-width: 78vw;
+    gap: 6px;
+  }
+  .km-title {
+    font-size: clamp(30px, 8.5vw, 44px);
+  }
+  .km-subtitle,
+  .km-spec,
+  .km-hero-wordmark {
+    display: none;
+  }
+  .km-status-corner {
+    display: none;
+  }
+  .km-stats {
+    display: none;
+  }
+  .km-dock {
+    width: calc(100vw - 20px);
+    justify-content: flex-start;
+    padding: 8px 10px;
+  }
+  .km-dock button {
+    min-height: 38px;
+  }
+  .km-callout {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .km-root * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
