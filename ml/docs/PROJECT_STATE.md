@@ -19,7 +19,7 @@ Initial audit found a clean tree, a title-only root README and an empty ml direc
 | H09 | SHAP | [Sample analysis complete](h09_summary.png), review [feature discussion](DECISIONS.md) with Faiz |
 | H10 | Inference API | [Local HTTP tests passed](../H10.md), joint F07 test pending |
 | H11 | Controller | [Local tests passed](../H11.md), simulator timing and execution pending |
-| H12 | Integration and experiments | [Initial F07 trials](../H12.md) complete. Intervention effectiveness and broader validation open |
+| H12 | Integration and experiments | [F10 monitoring replay](../H12.md) verified 2026-12-23. Generation guard, receipt integration and intervention trials pending |
 
 [Weighted forest cutoff study](weighted_comparison.csv) complete. No changes to the deployed bundle.
 

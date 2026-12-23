@@ -15,9 +15,14 @@ import candidates
 from controller import Controller
 from investigate import engineered
 
-SHA = '3d97b7032d0cd2244357f07cb20216e1e1b2753f'
+SHA = '73ae54767b31ad58bbfb387cc5e4fbb50bca27cf'
 ROOT = Path(__file__).resolve().parent
-sys.path.append(str(ROOT/'artifacts'/'faiz'/('ML-PROJECT-SENTINEL-'+SHA)))
+SNAPSHOT = ROOT/'artifacts'/'faiz'/('ML-PROJECT-SENTINEL-'+SHA)
+if not (SNAPSHOT/'backend/realtime/history.py').is_file():
+    raise RuntimeError('Install the pinned F10 snapshot per H12.md')
+sys.path.insert(0,str(SNAPSHOT))
+from backend.realtime.history import HistoryStore
+from backend.realtime.models import HistoryQuery
 from backend.config import Settings, IntelligenceSettings
 from backend.services.simulation import SimulationService
 from backend.intelligence.service import IntegrationService
@@ -59,7 +64,9 @@ def service(name, bundle, weighted):
 def trial(case, arm, origin, trace):
     load, fault, severity = CASES[case]
     settings = IntelligenceSettings(base_url=origin, endpoint='/'+arm+'/predict', allow_autonomous=False)
-    sim = SimulationService(Settings(machine_count=1, intelligence=settings))
+    history = HistoryStore(':memory:')
+    sim = SimulationService(Settings(machine_count=1, intelligence=settings), history=history)
+    expected = []
     integration = None
     if origin:
         integration = IntegrationService(sim, settings, HTTPIntelligenceClient(settings))
@@ -80,14 +87,21 @@ def trial(case, arm, origin, trace):
             record = integration.infer(MACHINE)
             assert record.disposition == 'accepted'
             p, action = record.prediction, record.intervention
+            expected.append(record.model_dump(mode='json'))
+            assert not action or (not action.authorized and action.reason=='monitoring_only')
             row.update(ms=(time.perf_counter()-start)*1000,score=p.model_score,
                        alert=p.predicted_class=='failure',anomaly=p.anomaly_detected,
                        risk=p.risk_level,command=action.command.command if action else '',
                        outcome=action.outcome if action else '', reason=action.reason if action else '')
         trace.append(row)
+    query = HistoryQuery(machine_id=MACHINE, generation=sim.generation, limit=200)
+    assert [r['payload'] for r in history.records(query,'prediction')] == expected
+    assert [r['payload'] for r in history.records(query,'intervention')] == [
+        p['intervention'] for p in expected if p['intervention']]
     if integration:
         integration.close()
     sim.close()
+    history.close()
     print(case,arm,row['state'],row['cycles'],flush=True)
 
 

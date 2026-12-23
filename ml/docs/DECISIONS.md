@@ -1,5 +1,9 @@
 # ML decisions
 
+## 2026-12-23 | H12 F10 replay
+
+Pin 73ae547 for monitoring. Preserve the archived F07 baseline. Verify prediction and command history separately from execution. Keep shared control disabled pending Faiz's atomic generation guard and joint contract review. [Results](../H12.md)
+
 ## 2026-12-22 | F07-B coordination
 
 Retain both frozen classifiers and H11 numeric settings. Separate proposal from confirmed execution. Require authoritative load, correlated receipts and new persistence before escalation. Current legacy transport remains monitoring or warning only. [Evidence and contract draft](F07B_HANDOFF.md).

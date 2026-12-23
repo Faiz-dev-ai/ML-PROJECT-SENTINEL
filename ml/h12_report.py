@@ -40,10 +40,28 @@ def summarize(trace):
     return pd.DataFrame(results)
 
 
+def verify_replay(original, current):
+    keys = ['case','arm','second']
+    fields = ['state','cycles','eligible','air_temperature','process_temperature',
+              'rotational_speed','torque','tool_wear','product_type','score',
+              'alert','anomaly','risk','command']
+    def aligned(data):
+        indexed = data.set_index(keys)
+        assert indexed.index.is_unique
+        return indexed.sort_index()[fields]
+    pd.testing.assert_frame_equal(aligned(original),aligned(current),check_exact=True)
+    commands = current[current.command.notna()]
+    assert commands.command.eq('WARN').all()
+    assert commands.reason.eq('monitoring_only').all()
+    assert commands.outcome.eq('rejected').all()
+    assert not current.outcome.eq('executed').any()
+
+
 if __name__ == '__main__':
     trace = pd.read_csv(ROOT/'artifacts/h12_monitoring.csv')
     assert len(trace)==1440
     report = summarize(trace)
+    verify_replay(pd.read_csv(ROOT/'docs/h12_original.csv'),trace)
     report.to_csv(ROOT/'artifacts/h12_monitoring_results.csv',index=False,float_format='%.5f')
     print(report.drop(columns=['p95_ms','nonrunning_samples','peak_score']).to_string(index=False))
     print(report.groupby('arm')[['cycles','failed','predictions','alerts','warnings',

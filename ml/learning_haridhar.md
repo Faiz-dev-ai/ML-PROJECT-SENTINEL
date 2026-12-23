@@ -620,4 +620,6 @@ Why did more alerts fail to improve production? Neither model crossed the contro
 
 ### 2026-12-22 | F07-B coordination
 
+Update 2026-12-23. Replayed 18 monitoring runs on F10. A warning stored in history can still be rejected for execution. All 124 warning records had that outcome. A generation guard must check the current run at the same time as applying the command so a reset cannot redirect an old command to a new machine state.
+
 A request for 0.75 would increase a load of 0.50. Verify actual requested load first. A missing acknowledgement leaves execution unknown. Sending a command is insufficient to confirm success. In the archived trials all 212 unknown readings per model were explained by 138 high process temperatures and 74 low speeds. See [receipt tests and handoff](docs/F07B_HANDOFF.md). Practice explaining why out-of-range observations and invalid data need different handling.
