@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react'
 import { api, streamUrl } from '../api/client'
-import { streamFrame, type HistoryRecord, type LiveState, type RecordKind, type StreamFrame } from '../api/contracts'
+import { heartbeatSubprotocol, streamFrame, streamHeartbeat, type HistoryRecord, type LiveState, type RecordKind, type StreamFrame } from '../api/contracts'
 
 export const kinds = ['telemetry', 'prediction', 'intervention', 'event'] as const
 export const recordLimit = 400
 const maxRecoveryPages = 4
 const initialHistoryWindow = 800
-export type Connection = 'connecting' | 'live' | 'stale' | 'incompatible'
+const initialSnapshotTimeoutMs = 5000
+export const heartbeatDeadlineMs = 7000
+export type Connection = 'connecting' | 'live' | 'stale' | 'reconnecting' | 'disconnected' | 'resynchronizing' | 'incompatible'
 type RecordSets = Record<RecordKind, readonly HistoryRecord[]>
 interface Snapshot {
   connection: Connection
@@ -56,7 +58,7 @@ function joinRecovery(a: Recovery | undefined, b: Recovery): Recovery {
     generation: a.generation === b.generation ? b.generation : undefined }
 }
 export function createLiveStore({
-  connect = () => new WebSocket(streamUrl()), history = api.history,
+  connect = () => new WebSocket(streamUrl(), heartbeatSubprotocol), history = api.history,
 }: { connect?: () => WebSocket; history?: typeof api.history } = {}) {
   const listeners = new Set<() => void>()
   let snapshot: Snapshot = { state: null, connection: 'connecting', detail: '', recovery: 'idle', receivedAt: null, records: emptyRecords() }
@@ -64,6 +66,8 @@ export function createLiveStore({
   let keepRunning = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let initial: ReturnType<typeof setTimeout> | undefined
+  let watchdog: ReturnType<typeof setTimeout> | undefined
+  let deadline: number | undefined
   let attempt = 0
   let last: StreamFrame | undefined
   let recovery: AbortController | undefined
@@ -122,54 +126,96 @@ export function createLiveStore({
   }
   function disposeSocket() {
     clearTimeout(initial)
+    clearTimeout(watchdog)
+    deadline = undefined
     const previous = socket
     socket = undefined
     if (previous) {
-      previous.onmessage = previous.onclose = previous.onerror = null
+      previous.onopen = previous.onmessage = previous.onclose = previous.onerror = null
       previous.close()
     }
   }
-  function reconnect(detail: string) {
+  function reconnect(connection: 'stale' | 'disconnected', detail: string) {
     disposeSocket()
     if (!keepRunning) return
-    publish({ connection: 'stale', detail })
     clearTimeout(timer)
-    timer = setTimeout(open, retryDelay(attempt++))
+    timer = setTimeout(() => open(true), retryDelay(attempt++))
+    publish({ connection, detail })
   }
-  function open() {
+  function checkDeadline() {
+    if (deadline === undefined || performance.now() < deadline) return true
+    reconnect('stale', 'Application contact timed out. Retrieving a fresh snapshot.')
+    return false
+  }
+  function refreshDeadline(current: WebSocket) {
+    clearTimeout(watchdog)
+    deadline = performance.now() + heartbeatDeadlineMs
+    const check = () => {
+      if (socket !== current || deadline === undefined || !checkDeadline()) return
+      // setTimeout can fire early relative to the monotonic deadline.
+      watchdog = setTimeout(check, deadline - performance.now())
+    }
+    watchdog = setTimeout(check, heartbeatDeadlineMs)
+  }
+  function incompatible(detail: string) {
+    disposeSocket()
+    publish({ connection: 'incompatible', detail })
+  }
+  function open(retrying = false) {
     if (!keepRunning || socket) return
+    if (retrying) publish({ connection: 'reconnecting', detail: 'Reconnecting to the backend.' })
     let current: WebSocket
-    try { current = connect() } catch { reconnect('Stream could not connect.'); return }
+    try { current = connect() } catch { reconnect('disconnected', 'Stream could not connect.'); return }
     socket = current
     let previous: StreamFrame | undefined
-    initial = setTimeout(() => reconnect('No initial snapshot received. Retrying.'), 5000)
-    current.onclose = () => { if (socket === current) reconnect('Connection interrupted. Retrying.') }
-    current.onerror = () => { if (socket === current) reconnect('Stream unavailable. Retrying.') }
-    current.onmessage = event => {
+    initial = setTimeout(() => {
+      if (socket === current) reconnect('disconnected', 'No initial snapshot received. Retrying.')
+    }, initialSnapshotTimeoutMs)
+    current.onopen = () => {
       if (socket !== current) return
+      if (current.protocol !== heartbeatSubprotocol) {
+        incompatible('The backend did not negotiate heartbeat support. Check the backend, then reconnect.')
+      } else if (last) {
+        publish({ connection: 'resynchronizing', detail: 'Waiting for an authoritative snapshot.' })
+      }
+    }
+    current.onclose = () => { if (socket === current) reconnect('disconnected', 'Connection interrupted. Retrying.') }
+    current.onerror = () => { if (socket === current) reconnect('disconnected', 'Stream unavailable. Retrying.') }
+    current.onmessage = event => {
+      if (socket !== current || !checkDeadline()) return
       let raw: unknown
-      try { raw = JSON.parse(event.data as string) } catch { reconnect('Malformed stream message. Retrying.'); return }
+      try { raw = JSON.parse(event.data as string) }
+      catch { reconnect('stale', 'Malformed stream message. Retrying.'); return }
       if (raw && typeof raw === 'object' && 'schema_version' in raw && raw.schema_version !== '1.0.0') {
-        disposeSocket()
-        publish({ connection: 'incompatible', detail: 'Unsupported stream version. Check the backend, then reconnect.' })
+        incompatible('Unsupported stream version. Check the backend, then reconnect.')
+        return
+      }
+      if (raw && typeof raw === 'object' && 'type' in raw && raw.type === 'heartbeat') {
+        const heartbeat = streamHeartbeat.safeParse(raw)
+        if (!heartbeat.success || !previous || heartbeat.data.sequence !== previous.sequence) {
+          reconnect('stale', 'Heartbeat does not match the last snapshot. Retrieving a fresh snapshot.')
+          return
+        }
+        refreshDeadline(current)
         return
       }
       const parsed = streamFrame.safeParse(raw)
       if (!parsed.success || !acceptsFrame(parsed.data, previous) || (!previous && last && movesBackward(parsed.data, last))) {
-        reconnect('Invalid or out-of-order stream data. Retrieving a fresh snapshot.')
+        reconnect('stale', 'Invalid or out-of-order stream data. Retrieving a fresh snapshot.')
         return
       }
       clearTimeout(initial)
+      refreshDeadline(current)
       attempt = 0
       const frame = parsed.data
       const old = last
       const newRun = old?.state.run_id !== frame.state.run_id
       if (newRun) { recovery?.abort(); recovery = undefined; recoveryPlan = undefined; queued = undefined; incomplete = undefined }
       const records = recordSets(frame.records, newRun ? emptyRecords() : snapshot.records)
-      publish({ state: reconcile(snapshot.state, frame.state), records, connection: 'live', detail: '', receivedAt: Date.now(),
-        ...(newRun ? { recovery: 'idle' } : {}) })
       const needsRecovery = frame.type === 'resync' || !previous
       previous = last = frame
+      publish({ state: reconcile(snapshot.state, frame.state), records, connection: 'live', detail: '', receivedAt: Date.now(),
+        ...(newRun ? { recovery: 'idle' } : {}) })
       if (needsRecovery) {
         const after = newRun ? Math.max(0, frame.history_cursor - initialHistoryWindow) : old?.history_cursor ?? 0
         const earlier = !recovery && queued?.run === frame.state.run_id ? queued : undefined
@@ -181,8 +227,16 @@ export function createLiveStore({
   }
   return {
     get: () => snapshot,
+    getForControl() {
+      checkDeadline()
+      return snapshot
+    },
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener) } },
-    start() { keepRunning = true; open() },
+    start() {
+      if (keepRunning) return
+      keepRunning = true
+      open(Boolean(last))
+    },
     stop() {
       keepRunning = false
       clearTimeout(timer)
@@ -196,11 +250,7 @@ export function createLiveStore({
       clearTimeout(timer)
       disposeSocket()
       attempt = 0
-      publish({ connection: 'connecting', detail: '' })
-      const next = queued
-      queued = undefined
-      if (next) recover(next)
-      open()
+      open(true)
     },
     retryHistory() {
       if (snapshot.connection === 'live' && !recovery && incomplete) recover(incomplete)

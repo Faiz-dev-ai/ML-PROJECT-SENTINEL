@@ -20,7 +20,7 @@ export function canPrepareDemo(state: LiveState, machineId: string) {
 }
 
 export async function runDemo(plan: DemoPlan, signal: AbortSignal, onAccepted: (step: string) => void,
-  commands: Commands = api, get: () => DemoState = liveStore.get): Promise<DemoResult> {
+  commands: Commands = api, get: () => DemoState = liveStore.getForControl): Promise<DemoResult> {
   const accepted: string[] = []
   function currentRun() {
     const { state, connection } = get()

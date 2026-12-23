@@ -36,6 +36,8 @@ History rows contain `id`, `generation`, `machine_id`, `kind`, `simulation_time`
 
 ## WebSocket
 
+This describes the original state frame format. The [F12-A heartbeat extension](../F12/f12-a.md) adds optional connection health frames through explicit WebSocket subprotocol negotiation.
+
 Connect to `ws://127.0.0.1:8765/api/v1/stream`. Each JSON message has these fields:
 
 | Field | Meaning |

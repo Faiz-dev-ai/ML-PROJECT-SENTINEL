@@ -18,4 +18,5 @@
 | F11-A | Atomic generation guard and reproducible plant configuration | Independently complete and approved after engineering closeout. |
 | F11-B | Experiment orchestration and instrumentation | Independently complete and approved for baseline execution, durable instrumentation and results. Strict generation protection is required for shared control. |
 | F11-C | Real-model comparative trials | Locked pending F02-B/F07-B joint integration and comparative infrastructure. |
-| F12 | Engineering validation and release | Locked. Retains the mandatory application-level WebSocket heartbeat, artistic transformation and GPU optimization. |
+| F12-A | Independent communication reliability | Independently complete and approved. Physical network blackhole and suspended-tab timing remain unverified for final integrated audit. |
+| F12 | Remaining validation and release | Locked. Retains artistic transformation and GPU optimization. |

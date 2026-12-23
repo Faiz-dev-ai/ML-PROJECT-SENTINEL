@@ -96,6 +96,10 @@ export const historyRecord = z.discriminatedUnion('kind', [
   const origin = row.kind === 'prediction' ? row.payload.prediction.correlation : row.payload.correlation
   return origin.generation === row.generation && origin.machine_id === row.machine_id && origin.simulation_time === row.simulation_time
 })
+export const heartbeatSubprotocol = 'sentinel.heartbeat.v1'
+export const streamHeartbeat = z.strictObject({
+  schema_version: z.literal('1.0.0'), type: z.literal('heartbeat'), sequence: cursor.positive(),
+})
 export const streamFrame = z.object({
   schema_version: z.literal('1.0.0'), type: z.enum(['snapshot', 'update', 'resync']),
   sequence: cursor.positive(), history_cursor: cursor, state: liveState, records: historyRecord.array().max(100),

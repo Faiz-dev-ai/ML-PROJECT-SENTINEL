@@ -61,6 +61,7 @@ test('discovers the full real factory and reconciles selected identities across 
       if (!hideFar || typeof data !== 'string') { socket.send(data); return }
       // Frontend roster-removal fixture. All remaining readings come from the real server.
       const frame = JSON.parse(data)
+      if (frame.type === 'heartbeat') { socket.send(data); return }
       frame.state.machines = frame.state.machines.filter((m: { machine_id: string }) => m.machine_id !== far)
       socket.send(JSON.stringify(frame))
     })

@@ -9,12 +9,16 @@ from backend.schemas import Identifier
 from backend.services.simulation import ServiceError
 from backend.realtime.history import HistoryError
 from backend.realtime.models import (
-    GenerationPage, HistoryPage, HistoryQuery, LiveMachine, LiveState, PageQuery,
-    PlaybackRequest, PlaybackStatus, RecordKind, RunPage, StreamMessage,
+    HEARTBEAT_SUBPROTOCOL, GenerationPage, HistoryPage, HistoryQuery, LiveMachine, LiveState, PageQuery,
+    PlaybackRequest, PlaybackStatus, RecordKind, RunPage, StreamHeartbeat, StreamMessage,
 )
 from backend.realtime.playback import Playback
 
 router = APIRouter(prefix="/api/v1", tags=["realtime"])
+
+HEARTBEAT_SECONDS = 2.0
+STREAM_POLL_SECONDS = .05
+STREAM_SEND_TIMEOUT_SECONDS = 2.0
 
 
 def playback(request: Request) -> Playback:
@@ -128,9 +132,12 @@ async def stream(socket: WebSocket):
         await socket.close(code=1008)
         return
 
-    await socket.accept()
-    reader = asyncio.create_task(_wait_for_disconnect(socket))
+    heartbeat_enabled = HEARTBEAT_SUBPROTOCOL in socket.scope.get("subprotocols", ())
+    await socket.accept(subprotocol=HEARTBEAT_SUBPROTOCOL if heartbeat_enabled else None)
+    reader = asyncio.create_task(_wait_for_disconnect(socket), name="sentinel-stream-reader")
+    clock = asyncio.get_running_loop().time
     sequence, cursor, previous = 0, None, None
+    last_sent = clock()
     try:
         while not reader.done():
             state, head, records, gap = await asyncio.to_thread(_collect, player, cursor)
@@ -142,9 +149,14 @@ async def stream(socket: WebSocket):
                     type="snapshot" if cursor is None else "resync" if gap else "update",
                     sequence=sequence, history_cursor=head, state=state, records=records,
                 )
-                await asyncio.wait_for(socket.send_text(message.model_dump_json()), timeout=2.0)
+                await asyncio.wait_for(socket.send_text(message.model_dump_json()), timeout=STREAM_SEND_TIMEOUT_SECONDS)
                 previous, cursor = state, head
-            await asyncio.wait({reader}, timeout=.05)
+                last_sent = clock()
+            elif heartbeat_enabled and clock() - last_sent >= HEARTBEAT_SECONDS:
+                heartbeat = StreamHeartbeat(sequence=sequence)
+                await asyncio.wait_for(socket.send_text(heartbeat.model_dump_json()), timeout=STREAM_SEND_TIMEOUT_SECONDS)
+                last_sent = clock()
+            await asyncio.wait({reader}, timeout=STREAM_POLL_SECONDS)
     except WebSocketDisconnect:
         pass
     except (TimeoutError, HistoryError, ServiceError):

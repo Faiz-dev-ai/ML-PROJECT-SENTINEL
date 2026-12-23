@@ -56,6 +56,13 @@ class ExperimentRunner:
 
     def start(self, identifier):
         self._ensure_worker()
+        if self.revision is None:
+            raise ServiceError(503, "source_revision_unavailable", "Configure SENTINEL_EXPERIMENT_SOURCE_REVISION")
+        # Plans are immutable after creation. The queue still checks lifecycle atomically.
+        experiment = self.store.get(identifier)
+        if any(trial["source_revision"] != self.revision for trial in experiment["trials"]):
+            raise ServiceError(409, "experiment_revision_mismatch",
+                               "This experiment was saved under a different source revision. Create a new experiment.")
         result = self.store.queue(identifier)
         self._wake.set()
         return result

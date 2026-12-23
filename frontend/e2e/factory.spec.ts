@@ -264,3 +264,47 @@ test('prevents duplicate demonstration launch and cancels after an acknowledged 
     if (!page.isClosed()) await page.unroute('**/machines/' + id + '/controls', handler)
   }
 })
+
+test('holds the moving spindle and disables commands when application contact becomes stale', async ({ page, request }) => {
+  let withheld = false
+  await page.routeWebSocket('**/api/v1/stream', socket => {
+    const server = socket.connectToServer()
+    server.onMessage(data => { if (!withheld) socket.send(data) })
+  })
+  const api = origin + '/api/v1'
+  const headers = () => generationHeader(request, origin)
+  expect((await request.post(api + '/simulation/reset', { headers: await headers() })).ok()).toBe(true)
+  expect((await request.patch(api + '/scheduler', { headers: await headers(), data: { step_seconds: 12, speed: 1 } })).ok()).toBe(true)
+  await page.goto('/')
+  await ready(page)
+  const roster = page.getByRole('region', { name: 'Discovered factory machines' })
+  await roster.locator('li').first().getByRole('button').click()
+  const selected = page.getByRole('region', { name: 'Selected machine details' })
+  await page.getByRole('button', { name: 'Spindle detail' }).click()
+  await selected.getByRole('button', { name: 'Start machine' }).click()
+  await expect(selected.getByText('Running', { exact: true })).toBeVisible()
+  expect((await request.post(api + '/simulation/step', { headers: await headers(), data: { seconds: 2 } })).ok()).toBe(true)
+  const playback = page.getByRole('region', { name: 'Factory playback' })
+  await playback.getByRole('button', { name: 'Play', exact: true }).click()
+  await expect(playback.getByRole('button', { name: 'Pause', exact: true })).toBeEnabled()
+  const canvas = view(page).locator('canvas')
+  await canvas.scrollIntoViewIfNeeded()
+  const first = await canvas.screenshot()
+  await expect.poll(async () => (await canvas.screenshot()).equals(first)).toBe(false)
+
+  withheld = true
+  await expect(page.getByText('Stream stale', { exact: true })).toBeVisible({ timeout: 10_000 })
+  await expect(view(page)).toContainText('Last known state · motion held')
+  await expect(playback.getByRole('button', { name: 'Pause', exact: true })).toBeDisabled()
+  await expect(selected.getByText('Last known readings', { exact: true })).toBeVisible()
+  const held = await canvas.screenshot()
+  expect((await canvas.screenshot()).equals(held)).toBe(true)
+
+  expect((await request.post(api + '/simulation/reset', { headers: await headers() })).ok()).toBe(true)
+  expect((await request.patch(api + '/scheduler', { headers: await headers(), data: { step_seconds: 1, speed: 1 } })).ok()).toBe(true)
+  withheld = false
+  await page.getByRole('button', { name: 'Retry now' }).click()
+  await expect(page.getByText('Stream connected', { exact: true })).toBeVisible()
+  await expect(page.getByText('Simulation paused', { exact: true })).toBeVisible()
+  await expect(selected).toHaveCount(0)
+})

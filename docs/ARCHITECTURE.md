@@ -10,7 +10,7 @@ F10 Stage B opens Factory as the primary route with the Stage A lazy Three.js an
 
 F09 adds a standalone React and TypeScript operations console in `frontend/`. REST commands go through validated clients. A single WebSocket supplies authoritative live snapshots and records. Archive queries maintain independent cursor and filter state. Responsive telemetry plots use stored samples with their original simulation times. Experiments reserves the navigation boundary for F11.
 
-F09 is approved for local, single-operator development. The console shows snapshot receipt time separately from socket connection status. F12 must add an application-level heartbeat. Server-side generation preconditions are mandatory before F11 comparative experiments or shared control because a delayed command can otherwise change a new generation after reset.
+F09 is approved for local, single-operator development. The console shows snapshot receipt time separately from socket connection status. F12-A negotiates an idle application heartbeat without altering snapshot receipt time or the history cursor. [Protocol and recovery](../knowledge-base/FAIZ/F12/f12-a.md) Server-side generation preconditions are mandatory before F11 comparative experiments or shared control because a delayed command can otherwise change a new generation after reset.
 
 F08 adds SQLite run, generation and record history at the F06 transaction boundary. The app lifespan owns one monotonic playback task and a bounded F07 inference window. A WebSocket sends coherent snapshots and bounded history deltas, with resync available through the history cursor. The live simulation remains process-local and starts fresh on restart.
 

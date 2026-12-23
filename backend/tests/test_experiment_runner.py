@@ -339,3 +339,18 @@ def test_reference_stream_distributions_with_fixed_audit_seed():
     rnf = sum(streams.rnf_cycle.random() < reference.rnf_probability_per_cycle for _ in range(200_000))
     assert .41 < twf / 50_000 < .44
     assert .0007 < rnf / 200_000 < .0013
+
+
+def test_created_experiment_cannot_run_after_worker_source_changes(tmp_path):
+    path = str(tmp_path / "experiment-revision.sqlite3")
+    with TestClient(create_app(Settings(experiment_database=path, experiment_source_revision=REV))) as previous:
+        identifier = previous.post(PREFIX, json=body("normal")).raise_for_status().json()["id"]
+
+    with TestClient(create_app(Settings(experiment_database=path, experiment_source_revision="b" * 40))) as current:
+        response = current.post(f"{PREFIX}/{identifier}/start")
+        assert response.status_code == 409
+        assert response.json()["error"]["code"] == "experiment_revision_mismatch"
+        saved = current.get(f"{PREFIX}/{identifier}").raise_for_status().json()
+        assert saved["status"] == "created"
+        assert all(trial["generation"] is None for trial in saved["trials"])
+        assert all(trial["source_revision"] == REV for trial in saved["trials"])

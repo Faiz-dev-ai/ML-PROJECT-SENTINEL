@@ -36,7 +36,7 @@ export function useOperation() {
   const [feedback, setFeedback] = useState<{ error: boolean; text: string; generation?: string } | null>(null)
   async function run(action: () => Promise<unknown>, text: string, generation: string, resets = false) {
     if (busy) return
-    const now = liveStore.get()
+    const now = liveStore.getForControl()
     if (now.connection !== 'live' || now.state?.generation !== generation) {
       setFeedback({ error: true, text: 'The live context changed. Review the current state and try again.', generation: now.state?.generation })
       return

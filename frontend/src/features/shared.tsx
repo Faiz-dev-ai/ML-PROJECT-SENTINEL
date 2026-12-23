@@ -7,7 +7,7 @@ import { machineLabel, provenanceLabel, seconds, title, value } from '../ui/form
 export const machineRoute = (id: string) => '/machines/' + encodeURIComponent(id)
 export function ContextEmpty() {
   const connection = useLive(s => s.connection)
-  return <Empty error={connection === 'stale' || connection === 'incompatible'}>
+  return <Empty error={connection === 'stale' || connection === 'disconnected' || connection === 'incompatible'}>
     {connection === 'connecting' ? 'Waiting for the first backend snapshot.' : 'No live snapshot. Check the connection and retry from the status banner.'}
   </Empty>
 }

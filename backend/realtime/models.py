@@ -128,3 +128,14 @@ class StreamMessage(BaseModel):
     history_cursor: int
     state: LiveState
     records: list[HistoryRecord]
+
+
+HEARTBEAT_SUBPROTOCOL = "sentinel.heartbeat.v1"
+
+
+class StreamHeartbeat(BaseModel):
+    """Reports the last transmitted state sequence without changing it."""
+
+    schema_version: Literal["1.0.0"] = "1.0.0"
+    type: Literal["heartbeat"] = "heartbeat"
+    sequence: int = Field(ge=1)

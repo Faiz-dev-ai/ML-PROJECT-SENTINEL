@@ -190,31 +190,46 @@ test('stream disconnect marks data stale and reconnects to a real snapshot', asy
   expect(connections).toBeGreaterThan(1)
 })
 
-test('a silent snapshot stream preserves its receipt time until reconnection', async ({ page, request }) => {
+test('paused heartbeats preserve snapshot freshness and silent application delivery reconnects', async ({ page, request }) => {
   expect((await request.post(origin + '/api/v1/simulation/reset', { headers: await generationHeader(request, origin) })).ok()).toBe(true)
+  let heartbeats = 0
   let withheld = 0
-  let blockUpdates = false
-  let close: (() => void) | undefined
+  let blocked = false
+  let connections = 0
   await page.routeWebSocket('**/api/v1/stream', socket => {
+    connections++
     const server = socket.connectToServer()
     server.onMessage(data => {
-      if (blockUpdates) withheld++
-      else socket.send(data)
+      if (blocked) { withheld++; return }
+      if (JSON.parse(data.toString()).type === 'heartbeat') heartbeats++
+      socket.send(data)
     })
-    close = () => socket.close()
   })
+
   await connected(page)
+  await expect(page.getByText('Simulation paused', { exact: true })).toBeVisible()
   const receipt = page.locator('time.snapshot-time')
   const stamp = await receipt.getAttribute('datetime')
   expect(stamp).toBeTruthy()
-  blockUpdates = true
-  expect((await request.post(origin + '/api/v1/simulation/step', { data: { seconds: 2 }, headers: await generationHeader(request, origin) })).ok()).toBe(true)
-  await expect.poll(() => withheld).toBeGreaterThan(0)
+  await expect.poll(() => heartbeats, { timeout: 12_000 }).toBeGreaterThanOrEqual(4)
+  await expect(receipt).toHaveAttribute('datetime', stamp!)
   await expect(page.getByText('Stream connected', { exact: true })).toBeVisible()
+  expect(connections).toBe(1)
+
+  blocked = true
+  expect((await request.post(origin + '/api/v1/simulation/step', {
+    data: { seconds: 2 }, headers: await generationHeader(request, origin),
+  })).ok()).toBe(true)
+  await expect.poll(() => withheld).toBeGreaterThan(0)
+  await expect(page.getByText('Stream stale', { exact: true })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByText(/Displaying the last known snapshot/)).toBeVisible()
   await expect(receipt).toHaveAttribute('datetime', stamp!)
   await expect(page.locator('.clock')).toContainText('00:00:00')
-  blockUpdates = false
-  close?.()
+  await expect.poll(() => connections).toBeGreaterThan(1)
+  await expect(page.getByText('Resynchronizing', { exact: true })).toBeVisible()
+  blocked = false
+  await page.getByRole('button', { name: 'Retry now' }).click()
+  await expect(page.getByText('Stream connected', { exact: true })).toBeVisible()
   await expect(page.locator('.clock')).toContainText('00:00:02')
   await expect(receipt).not.toHaveAttribute('datetime', stamp!)
 })

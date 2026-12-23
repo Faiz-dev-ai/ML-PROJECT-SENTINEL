@@ -1,10 +1,10 @@
 import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Activity, Box, BrainCircuit, ChevronRight, Database, FlaskConical, Gauge, LayoutDashboard, Microscope, Radio, RotateCw, Settings2 } from 'lucide-react'
-import { liveStore, useLive } from '../live/store'
+import { liveStore, useLive, type Connection } from '../live/store'
 import { dismissStaleRejection, useOperationPending, useStaleRejection } from '../live/operation'
 import { Badge, Empty, Heading } from './components'
-import { clock, seconds, title } from './format'
+import { clock, seconds } from './format'
 
 const Overview = lazy(() => import('../features/overview'))
 const Machines = lazy(() => import('../features/machines'))
@@ -22,6 +22,12 @@ const workspace = [
   { to: '/history', label: 'History', icon: Database },
   { to: '/experiments', label: 'Experiments', icon: Microscope },
 ]
+const connectionLabels: Record<Connection, string> = {
+  connecting: 'Connecting', live: 'Stream connected', stale: 'Stream stale',
+  reconnecting: 'Reconnecting', disconnected: 'Stream disconnected',
+  resynchronizing: 'Resynchronizing', incompatible: 'Incompatible stream',
+}
+
 function Context() {
   const connection = useLive(s => s.connection)
   const time = useLive(s => s.state?.simulation_time)
@@ -32,10 +38,11 @@ function Context() {
   return <header className="topbar"><div className="breadcrumb"><span>SENTINEL</span><ChevronRight size={13} /><b>Operations console</b></div>
     <div className="top-context">
       <span className="clock" title={seconds(time)}><Gauge size={15} aria-hidden="true" /><span className="sr-only">Simulation time </span>{clock(time)}</span>
-      {playing !== undefined && <Badge label={playing ? 'Playing' : 'Paused'} tone={playing ? 'ok' : 'neutral'} />}
+      {playing !== undefined && <Badge label={connection === 'live' ? (playing ? 'Simulation playing' : 'Simulation paused')
+        : (playing ? 'Last known: playing' : 'Last known: paused')} tone={connection === 'live' && playing ? 'ok' : 'neutral'} />}
       {intelligence && <Badge label={'ML ' + intelligence} tone={intelligence === 'available' ? 'ok' : intelligence === 'degraded' ? 'warn' : 'neutral'} />}
       {pending && <span role="status" className="caption">Awaiting backend confirmation</span>}
-      <Badge label={connection === 'live' ? 'Stream connected' : connection === 'stale' ? 'Stream disconnected' : title(connection)} tone={connection === 'live' ? 'ok' : 'warn'} />
+      <Badge label={connectionLabels[connection]} tone={connection === 'live' ? 'ok' : 'warn'} />
       {receivedAt !== null && <time className="caption snapshot-time" dateTime={new Date(receivedAt).toISOString()}>
         Snapshot received {new Date(receivedAt).toLocaleTimeString([], { hour12: false })}</time>}
     </div>
