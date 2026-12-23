@@ -1,5 +1,7 @@
 # Architecture
 
+F11-B runs independent baseline trials with one lifespan worker and a separate SQLite event ledger. The simulator provides opt-in lifecycle, cutting, failure and maintenance events. The operator API exposes committed progress, frozen manifests, and event-based trial metrics. Experiments uses its own REST cache and never dispatches interactive controls. [F11-B architecture](../knowledge-base/FAIZ/F11/f11-b.md)
+
 F11-A checks client generation tokens under the same lock as simulator commands and history commits. REST mutation clients use the observed generation from the existing WebSocket or scheduler. Explicit inference captures its snapshot under the guard and retains F07 response freshness checks. The separate in-process experiment factory reuses the same plant and reference failure rules with an immutable manifest and versioned random streams. Each experimental trial owns its run, generation and disposable history. [F11-A implementation](../knowledge-base/FAIZ/F11/f11-a.md)
 
 F10 Stage C computes conservative cabinet-clearance volumes from the loaded GLB and uses aisle positions for rear-bay views. Input and eased flights share one camera controller. Context loss unmounts the graphics stage and leaves live telemetry and controls in the existing application shell. Explicit retry rebuilds the stage against current authoritative state. [Stage C closeout](../knowledge-base/FAIZ/F10/stage-c.md)

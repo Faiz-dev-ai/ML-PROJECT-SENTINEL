@@ -6,7 +6,7 @@ from fractions import Fraction
 
 from backend.config import Settings
 from backend.realtime.history import HistoryStore
-from backend.schemas import ControlsRequest, SimulationView, StepRequest
+from backend.schemas import ControlsRequest, MaintenanceRequest, SimulationView, StepRequest
 from backend.services.simulation import SimulationService
 from simulation.engine.manager import SimulationManager
 from simulation.faults.failure_rules import FailureRules
@@ -16,7 +16,7 @@ from simulation.machines.machine import Lifecycle
 from .specification import DemandChange, ExperimentManifest, ExperimentSpec
 
 
-def build_experiment_factory(specification: ExperimentSpec) -> SimulationManager:
+def build_experiment_factory(specification: ExperimentSpec, *, instrument: bool = False) -> SimulationManager:
     """Build new plant state from canonical ordering and unmodified reference rules."""
     specification = ExperimentSpec.model_validate_json(specification.canonical_json())
     manager = SimulationManager()
@@ -28,7 +28,7 @@ def build_experiment_factory(specification: ExperimentSpec) -> SimulationManager
             rng_strategy=specification.rng_strategy, initial_load=machine.initial_load,
             initial_target_rpm=machine.commanded_rpm, start_running=machine.start_running,
             initial_dataset_wear=machine.initial_dataset_wear,
-            stopping_tolerance_rpm=machine.stopping_tolerance_rpm,
+            stopping_tolerance_rpm=machine.stopping_tolerance_rpm, instrument_experiment=instrument,
         ))
     for fault in specification.faults:
         manager.get_machine(fault.machine_id).inject_fault(fault)
@@ -37,6 +37,7 @@ def build_experiment_factory(specification: ExperimentSpec) -> SimulationManager
 
 @dataclass(frozen=True)
 class TrialStep:
+    start_seconds: float
     observations: SimulationView
     applied: tuple[DemandChange, ...]
     skipped_lifecycle: tuple[DemandChange, ...]
@@ -85,11 +86,20 @@ class ExperimentTrial:
             self._tick = 0
             return result
 
+    def maintain(self, machine_id: str, kind: str, seconds: float):
+        self._service.execute("maintenance", machine_id, MaintenanceRequest(kind=kind, duration_seconds=seconds))
+
+    def restart(self, machine_id: str, rpm: float):
+        with self._service.recording_transaction():
+            self._service.execute("controls", machine_id, ControlsRequest(rpm=rpm))
+            self._service.execute("start", machine_id)
+
     def advance(self) -> TrialStep:
         with self._service.integration_guard():
             if self._tick >= self.manifest.specification.step_count:
                 raise ValueError("Trial reached its planned horizon")
 
+            start_seconds = self._service.read().simulation_time
             applied, skipped = [], []
             with self._service.recording_transaction():
                 for change in self._profile.get(self._tick, ()):
@@ -102,11 +112,11 @@ class ExperimentTrial:
 
                 result = self._service.execute("step", request=self._step)
             self._tick += 1
-            return TrialStep(result, tuple(applied), tuple(skipped))
+            return TrialStep(start_seconds, result, tuple(applied), tuple(skipped))
 
 
 @contextmanager
-def open_trial(specification: ExperimentSpec):
+def open_trial(specification: ExperimentSpec, *, instrument: bool = False):
     """Each call owns a new simulation generation and disposable SQLite connection."""
     manifest = specification.manifest()
     settings = Settings(
@@ -117,7 +127,7 @@ def open_trial(specification: ExperimentSpec):
     service = None
     try:
         service = SimulationService(
-            settings, history, manager_factory=lambda: build_experiment_factory(manifest.specification),
+            settings, history, manager_factory=lambda: build_experiment_factory(manifest.specification, instrument=instrument),
         )
         yield ExperimentTrial(manifest, service)
     finally:

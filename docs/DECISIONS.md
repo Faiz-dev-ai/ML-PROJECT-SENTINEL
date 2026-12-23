@@ -1,5 +1,7 @@
 # F01 decisions
 
+F11-B stores isolated trials in a separate SQLite database and records progress with each event transaction. Interrupted work is marked on restart and replayed only through a new experiment. Failure episodes count transitions and preserve multiple cause tags. Availability uses productive time divided by productive time plus observed failure and maintenance downtime. The baseline-only worker does not connect to intelligence. [F11-B engineering decisions](../knowledge-base/FAIZ/F11/f11-b.md)
+
 F11-A requires `X-Simulation-Generation` by default for state-changing API requests. Legacy local clients may be explicitly allowed to omit it. The synchronized guard rejects a stale token before changing the plant or scheduler. Isolated trial configurations use `split-v1` RNG streams and the original reference thresholds. Interactive seed behavior remains `legacy-v1`. Demand profiles use simulation ticks and the existing load control path. [F11-A decisions and verification](../knowledge-base/FAIZ/F11/f11-a.md)
 
 F10 Stage C keeps the existing rendering and transport architecture. Cabinet-aware camera bounds address clipping found at full population. A final live-generation check prevents an acknowledged Play response from reporting an obsolete demonstration as current. The canvas wrapper uses a named group with an accessible roster alternative. Limits of browser checks and the deferred artistic backlog are recorded in the [Stage C closeout](../knowledge-base/FAIZ/F10/stage-c.md).

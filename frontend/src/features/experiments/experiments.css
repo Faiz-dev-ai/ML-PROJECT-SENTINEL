@@ -1,0 +1,42 @@
+.experiment-grid {
+  display: grid;
+  grid-template-columns: minmax(17rem, 25rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.experiment-column { display: grid; gap: 1rem; min-width: 0; }
+.experiment-arms, .experiment-history { list-style: none; padding: 0; }
+.experiment-arms li, .experiment-history li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+  margin: .55rem 0;
+}
+.experiment-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  margin: .7rem 0;
+}
+.experiment-form legend { color: var(--muted); margin-bottom: .45rem; }
+.experiment-form .experiment-wide { grid-column: 1 / -1; }
+.experiment-form .experiment-rules { grid-template-columns: repeat(auto-fit, minmax(3.75rem, 1fr)); }
+.experiment-form .experiment-check { display: flex; gap: .5rem; align-items: center; }
+.experiment-form .experiment-check input { width: auto; }
+.experiment-form textarea { width: 100%; resize: vertical; font: inherit; }
+.experiment-json {
+  padding: .75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 32rem;
+  overflow: auto;
+}
+.experiment-trials { margin-top: 1rem; }
+.trial-meter { display: flex; flex-direction: column; min-width: 4rem; }
+.experiment-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .65rem; }
+.experiment-digest { overflow-wrap: anywhere; }
+.experiment-column progress, .experiment-column meter { width: 100%; }
+@media (max-width: 1080px) { .experiment-grid { grid-template-columns: 1fr; } }
+.experiment-column .table-scroll { max-width: 100%; overflow-x: auto; }

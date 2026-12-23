@@ -30,3 +30,4 @@ class FaultEvent:
     details: str
     conditions: tuple[str, ...] = ()
     measurements: FailureMeasurements | None = None
+    planned_duration_seconds: float | None = None

@@ -15,7 +15,7 @@
 | F08 | Persistence, playback and WebSockets | Complete, 460 tests passed |
 | F09 | Frontend dashboard | Complete, approved for local, single-operator development |
 | F10 | Interactive 3D factory | Functionally complete and approved by Faiz for local, single-operator use. Artistic refinement and approval remain pending. |
-| F11-A | Atomic generation guard and reproducible plant configuration | Approved after engineering closeout. |
-| F11-B | Experiment orchestration and instrumentation | Authorized for baseline infrastructure. Strict generation protection is required for shared control. |
+| F11-A | Atomic generation guard and reproducible plant configuration | Independently complete and approved after engineering closeout. |
+| F11-B | Experiment orchestration and instrumentation | Independently complete and approved for baseline execution, durable instrumentation and results. Strict generation protection is required for shared control. |
 | F11-C | Real-model comparative trials | Locked pending F02-B/F07-B joint integration and comparative infrastructure. |
-| F12 | Engineering validation and release | Locked. Application-level WebSocket heartbeat is mandatory for reliability validation. |
+| F12 | Engineering validation and release | Locked. Retains the mandatory application-level WebSocket heartbeat, artistic transformation and GPU optimization. |

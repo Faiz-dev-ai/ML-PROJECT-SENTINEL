@@ -12,6 +12,7 @@ const Intelligence = lazy(() => import('../features/intelligence'))
 const Simulation = lazy(() => import('../features/simulation'))
 const History = lazy(() => import('../features/history'))
 const Factory = lazy(() => import('../features/factory'))
+const Experiments = lazy(() => import('../features/experiments'))
 const workspace = [
   { to: '/', label: 'Factory', icon: Box },
   { to: '/overview', label: 'Overview', icon: LayoutDashboard },
@@ -19,8 +20,6 @@ const workspace = [
   { to: '/intelligence', label: 'Intelligence', icon: BrainCircuit },
   { to: '/simulation', label: 'Simulation lab', icon: FlaskConical },
   { to: '/history', label: 'History', icon: Database },
-]
-const future = [
   { to: '/experiments', label: 'Experiments', icon: Microscope },
 ]
 function Context() {
@@ -66,15 +65,6 @@ function StaleCommandNotice() {
     <button onClick={dismissStaleRejection}>Dismiss</button>
   </div>
 }
-function Experiments() {
-  return <><Heading name="Experiments" area="Roadmap" />
-    <section className="future-panel"><Microscope size={30} />
-      <h2>Comparative experiments</h2>
-      <p>Comparative experiments are planned for F11. Existing simulation runs are available in History.</p>
-      <NavLink className="button" to="/history">History</NavLink>
-    </section>
-  </>
-}
 class RouteError extends Component<{children: ReactNode}, {failed: boolean}> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
@@ -101,8 +91,6 @@ export function App() {
       <nav aria-label="Operations navigation">
         <p className="nav-label">WORKSPACE</p>
         {workspace.map(({to, label, icon: Icon}) => <NavLink key={to} to={to} end={to === '/'}><Icon size={18} aria-hidden="true" />{label}</NavLink>)}
-        <p className="nav-label roadmap-label">ROADMAP</p>
-        {future.map(({to, label, icon: Icon}) => <NavLink key={to} to={to}><Icon size={17} aria-hidden="true" />{label}<span className="nav-soon">Planned</span></NavLink>)}
       </nav>
       <div className="sidebar-footer"><span className="signal-dot" /><span>Simulation workspace</span><b>F10</b></div>
     </aside>

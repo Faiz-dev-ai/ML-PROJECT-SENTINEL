@@ -37,6 +37,10 @@ Set `PLAYWRIGHT_VERIFY_MODEL=1` to run the separate real-model browser test. Use
 
 The bundle is for local demonstration and engineering review. F12 owns deployment validation.
 
+## Baseline experiments
+
+Choose **Experiments** to configure a baseline, start or cancel execution, and inspect committed outcomes and manifests. The backend uses separate experiment storage. Set SENTINEL_EXPERIMENT_DATABASE to a fresh file for durable browser verification. Run PLAYWRIGHT_EXPERIMENTS=1 npm run test:browser against the isolated frontend and backend. [Experiment workflow and API](../knowledge-base/FAIZ/F11/f11-b.md)
+
 ## Factory inspection
 
 Use the five named views or drag to orbit and scroll or pinch to zoom. The shared stream drives the displayed spindle motion and contextual telemetry. Machine Inspector and the roster remain available if WebGL fails. **Measure render** observes 1.6 seconds while paused or 12 seconds during playback. It displays observed frame, draw-call and resource counts. See the [Stage B implementation notes](../knowledge-base/FAIZ/F10/stage-b.md).

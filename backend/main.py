@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from contextlib import asynccontextmanager
+import asyncio
 import logging
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
@@ -9,6 +10,9 @@ from starlette.exceptions import HTTPException
 from backend.api.dependencies import GENERATION_HEADER
 from backend.config import Settings
 from backend.api.routes import router
+from backend.api.experiments import router as experiment_router
+from backend.experiments.runner import ExperimentRunner
+from backend.experiments.store import ExperimentStorageError
 from backend.api.intelligence import router as intelligence_router
 from backend.api.realtime import router as realtime_router
 from backend.intelligence.client import HTTPIntelligenceClient, IntelligenceClient
@@ -27,6 +31,19 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app):
+        experiments = app.state.experiments = ExperimentRunner(
+            settings.experiment_database, settings.experiment_source_revision,
+            interactive_database=settings.history_database,
+        )
+        try:
+            async with interactive_lifespan(app):
+                yield
+        finally:
+            app.state.experiments = None
+            await asyncio.to_thread(experiments.close)
+
+    @asynccontextmanager
+    async def interactive_lifespan(app):
         history = HistoryStore(settings.history_database)
         try:
             simulation = app.state.simulation = SimulationService(settings, history)
@@ -68,6 +85,11 @@ def create_app(
     async def service_error(request, exc):
         return error(exc.status, exc.code, exc.message)
 
+    @app.exception_handler(ExperimentStorageError)
+    async def experiment_storage_error(request, exc):
+        logging.getLogger(__name__).error("Experiment storage operation failed", exc_info=exc)
+        return error(503, "experiment_storage_unavailable", "Experiment storage is unavailable")
+
     @app.exception_handler(HistoryError)
     async def history_error(request, exc):
         logging.getLogger(__name__).error("History operation failed", exc_info=exc)
@@ -86,6 +108,7 @@ def create_app(
         logging.getLogger(__name__).exception("Simulation request failed")
         return error(500, "internal_error", "Simulation operation failed")
 
+    app.include_router(experiment_router)
     app.include_router(router, responses={code: {"model": ErrorResponse} for code in (400, 404, 409, 412, 422, 428, 500, 503)})
     app.include_router(intelligence_router, responses={
         code: {"model": ErrorResponse} for code in (400, 403, 404, 409, 412, 422, 428, 500, 502, 503, 504)

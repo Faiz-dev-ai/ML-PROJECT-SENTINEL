@@ -5,6 +5,7 @@ import pytest
 def isolate_test_history(monkeypatch):
     """Application factories in existing tests use a disposable database."""
     monkeypatch.setenv("SENTINEL_HISTORY_DATABASE", ":memory:")
+    monkeypatch.setenv("SENTINEL_EXPERIMENT_DATABASE", ":memory:")
 
 
 @pytest.fixture

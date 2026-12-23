@@ -59,6 +59,7 @@ class FaultMachine(Machine):
         initial_load: float = 0.0, initial_target_rpm: float | None = None,
         stopping_tolerance_rpm: float = 1.0, start_running: bool = False,
         initial_dataset_wear: float = 0.0, rng_strategy: RNGStrategy = "legacy-v1",
+        instrument_experiment: bool = False,
     ) -> None:
         if product_type not in ("L", "M", "H"):
             raise ValueError("product_type must be L, M or H")
@@ -78,6 +79,7 @@ class FaultMachine(Machine):
         self._initial_dataset_wear = initial_dataset_wear
         self._seed = seed
         self._rng_strategy = rng_strategy
+        self._instrument_experiment = instrument_experiment
         self._initial_faults: tuple[FaultSpec, ...] = ()
         super().__init__(
             machine_id, configuration, initial_state, environment,
@@ -106,6 +108,11 @@ class FaultMachine(Machine):
             self._rules.twf_min_minutes, self._rules.twf_max_minutes
         )
         self._twf_checked = False
+        self._productive = False
+        if self._instrument_experiment:
+            self._record_lifecycle()
+            if self._lifecycle is Lifecycle.RUNNING:
+                self._event("MACHINE_STARTED", "initialized running")
 
     def get_state(self) -> FaultSnapshot:
         """Return internal ground truth, including hidden fault information."""
@@ -130,8 +137,20 @@ class FaultMachine(Machine):
         self, kind: str, details: str, *,
         conditions: tuple[str, ...] = (),
         measurements: FailureMeasurements | None = None,
+        planned_duration_seconds: float | None = None,
     ) -> None:
-        self._events += (FaultEvent(self._time, kind, details, conditions, measurements),)
+        self._events += (FaultEvent(
+            self._time, kind, details, conditions, measurements, planned_duration_seconds,
+        ),)
+
+    def _record_lifecycle(self) -> None:
+        if self._instrument_experiment:
+            self._event("LIFECYCLE", self._lifecycle.value)
+
+    def _record_productive(self, active: bool) -> None:
+        if self._instrument_experiment and active != self._productive:
+            self._productive = active
+            self._event("PRODUCTIVE_START" if active else "PRODUCTIVE_END", "cutting")
 
     def inject_fault(self, spec: FaultSpec) -> None:
         """Schedule a fault at absolute simulation seconds; reset replays it."""
@@ -155,9 +174,14 @@ class FaultMachine(Machine):
         ):
             raise ValueError("unresolved blocking fault or tool replacement")
         super().start()
+        self._record_lifecycle()
+        if self._instrument_experiment:
+            self._event("MACHINE_STARTED", "start command accepted")
 
     def stop(self) -> None:
         super().stop()
+        self._record_productive(False)
+        self._record_lifecycle()
         self._progress = 0.0  # partial process is abandoned, never credited
         self._event("STOP_REQUESTED", "cutting disengaged")
 
@@ -172,7 +196,11 @@ class FaultMachine(Machine):
         self._maintenance_remaining = plan.duration_seconds
         self._target_rpm = 0.0
         self._progress = 0.0
-        self._event("MAINTENANCE_STARTED", plan.kind.value)
+        self._record_lifecycle()
+        self._event(
+            "MAINTENANCE_STARTED", plan.kind.value,
+            planned_duration_seconds=plan.duration_seconds if self._instrument_experiment else None,
+        )
 
     def _activate_due(self) -> None:
         for key, fault in tuple(self._faults.items()):
@@ -242,6 +270,11 @@ class FaultMachine(Machine):
             nonnegative("progressed severity", value)
             severity = min(1.0, value)
             self._faults[key] = replace(fault, severity=severity)
+            if self._instrument_experiment:
+                if fault.severity < self._parameters.warning_severity <= severity:
+                    self._event("FAULT_PROGRESSION_MILESTONE", f"{key}:warning_severity")
+                if fault.severity < 1 and severity == 1:
+                    self._event("FAULT_PROGRESSION_MILESTONE", f"{key}:severity_saturated")
             if fault.spec.kind is FaultKind.TOOL:
                 tool_severity += severity
         increment = tool_severity * self._parameters.tool_degradation_rate * delta_time
@@ -306,6 +339,9 @@ class FaultMachine(Machine):
         already_failed = self._lifecycle is Lifecycle.FAILED
         self._conditions = tuple(dict.fromkeys(self._conditions + new))
         self._lifecycle = Lifecycle.FAILED
+        if not already_failed:
+            self._record_productive(False)
+            self._record_lifecycle()
         self._target_rpm = 0.0
         self._progress = 0.0
         self._latest = replace(
@@ -337,11 +373,14 @@ class FaultMachine(Machine):
                 self._rules.twf_min_minutes, self._rules.twf_max_minutes
             )
             self._twf_checked = False
+            if self._instrument_experiment:
+                self._event("TOOL_REPLACED", kind.value)
         self._maintenance = None
         self._maintenance_remaining = 0.0
         self._conditions = ()
         self._lifecycle = Lifecycle.OFFLINE
         self._event("MAINTENANCE_COMPLETED", kind.value)
+        self._record_lifecycle()
         if not self._replacement_due and not any(
             f.status is FaultStatus.ACTIVE and f.severity > 0
             for f in self._faults.values()
@@ -380,8 +419,13 @@ class FaultMachine(Machine):
             span = boundary - self._time
             if span <= 0:
                 raise ValueError("time step cannot advance at this precision")
+            previous_lifecycle = self._lifecycle
             active = self._advance_physics(span)
+            # The F02 endpoint approximation attributes cutting to the whole span.
+            self._record_productive(active)
             self._time = boundary
+            if self._lifecycle is not previous_lifecycle:
+                self._record_lifecycle()
             self._progress_faults(span, active)
             self._update_warnings()
             stochastic: tuple[str, ...] = ()

@@ -5,11 +5,12 @@ const baseURL = process.env.PLAYWRIGHT_FRONTEND_URL ?? 'http://localhost:5173'
 const verifyModel = process.env.PLAYWRIGHT_VERIFY_MODEL === '1'
 const verifyProfile = process.env.PLAYWRIGHT_FACTORY_PROFILE === '1'
 const verifyCloseout = verifyProfile || process.env.PLAYWRIGHT_FACTORY_CLOSEOUT === '1'
+const verifyExperiments = process.env.PLAYWRIGHT_EXPERIMENTS === '1'
 const verifyFactory = process.env.PLAYWRIGHT_FACTORY === '1'
 export default defineConfig({
   testDir: 'e2e',
-  testMatch: verifyModel ? '**/model.spec.ts' : verifyCloseout ? '**/factory-closeout.spec.ts' : verifyFactory ? '**/factory.spec.ts' : '**/console.spec.ts',
-  outputDir: verifyModel ? 'test-results-ml' : verifyProfile ? 'test-results-factory-profile' : verifyCloseout ? 'test-results-factory-closeout' : verifyFactory ? 'test-results-factory' : 'test-results',
+  testMatch: verifyExperiments ? '**/experiments.spec.ts' : verifyModel ? '**/model.spec.ts' : verifyCloseout ? '**/factory-closeout.spec.ts' : verifyFactory ? '**/factory.spec.ts' : '**/console.spec.ts',
+  outputDir: verifyExperiments ? 'test-results-experiments' : verifyModel ? 'test-results-ml' : verifyProfile ? 'test-results-factory-profile' : verifyCloseout ? 'test-results-factory-closeout' : verifyFactory ? 'test-results-factory' : 'test-results',
   // Give the sustained GPU observation its own browser worker while keeping simulator mutations serial.
   projects: verifyFactory ? [
     { name: 'factory-regression', grepInvert: /drives selected spindle/ },
