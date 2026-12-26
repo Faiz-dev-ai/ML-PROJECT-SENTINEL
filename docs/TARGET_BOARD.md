@@ -5,13 +5,13 @@
 | F01 | Simulation fundamentals | Complete; engineering review and 133 tests passed |
 | F02-A | Mathematical modelling | Complete; 282 simulation tests passed |
 | F02-B dataset inspection | AI4I statistical reference | Complete; joint acceptance of dataset still pending |
-| F02-B shared contracts | Nested telemetry and intervention proposals | Awaiting Haridhar's confirmation and joint approval |
+| F02-B shared contracts | V1 telemetry and provisional V2 prediction, context and receipts | Preparation approved by Faiz. Contract awaits joint approval. |
 | F03 | Core simulation engine | Complete; 298 simulation tests passed |
 | F04 | Degradation and fault injection | Complete; 338 simulation tests passed |
 | F05 | Telemetry and machine states | Complete, 361 simulation tests passed |
 | F06 | Backend and REST APIs | Complete, 392 tests passed |
 | F07-A | Faiz's ML integration and intervention infrastructure | Complete, 445 tests passed |
-| F07-B | Live integration with Haridhar | Pending |
+| F07-B | Live integration with Haridhar | Independent backend infrastructure complete and approved. Live closed-loop verification pending. |
 | F08 | Persistence, playback and WebSockets | Complete, 460 tests passed |
 | F09 | Frontend dashboard | Complete, approved for local, single-operator development |
 | F10 | Interactive 3D factory | Functionally complete and approved by Faiz for local, single-operator use. Artistic refinement and approval remain pending. |

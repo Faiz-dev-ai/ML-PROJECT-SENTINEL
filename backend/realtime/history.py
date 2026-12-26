@@ -9,8 +9,9 @@ from threading import RLock
 from uuid import uuid4
 
 from .models import HistoryQuery, RecordKind
+from .receipt_ledger import RECEIPT_SCHEMA, ReceiptLedger
 
-_SCHEMA_VERSION = 1
+_SCHEMA_VERSION = 2
 _SCHEMA = (
     """CREATE TABLE runs (
         id INTEGER PRIMARY KEY, run_id TEXT NOT NULL UNIQUE,
@@ -52,6 +53,7 @@ class HistoryStore:
     def __init__(self, database: str):
         self._lock = RLock()
         self._in_transaction = False
+        self.persistent = database not in ("", ":memory:")
         self.run_id = uuid4().hex
         try:
             if database != ":memory:":
@@ -67,17 +69,23 @@ class HistoryStore:
                 if version == 0:
                     for statement in _SCHEMA:
                         self._db.execute(statement)
-                    self._db.execute("PRAGMA user_version = 1")
+                if version in (0, 1):
+                    for statement in RECEIPT_SCHEMA:
+                        self._db.execute(statement)
+                    self._db.execute("PRAGMA user_version = 2")
                 elif version != _SCHEMA_VERSION:
                     raise HistoryError("Unsupported history database version")
                 self._db.execute("INSERT INTO runs (run_id, started_at) VALUES (?, ?)", (self.run_id, _now()))
+            self.receipts = ReceiptLedger(self._db, self.transaction, self._read)
         except Exception:
             self._db.close()
             raise
 
     @contextmanager
-    def transaction(self):
+    def transaction(self, *, outermost=False, nested=False):
         with self._lock:
+            if (outermost and self._in_transaction) or (nested and not self._in_transaction):
+                raise HistoryError("Unexpected history transaction boundary")
             if self._in_transaction:
                 self._db.execute("SAVEPOINT history_write")
                 try:
@@ -109,6 +117,7 @@ class HistoryStore:
                 "INSERT INTO generations (generation, run_id, started_at, reason) VALUES (?, ?, ?, ?)",
                 (generation, self.run_id, _now(), reason),
             )
+            self.receipts.retire_other_generations(generation)
 
     def append(self, records):
         with self.transaction():

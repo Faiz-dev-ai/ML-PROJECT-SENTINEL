@@ -1,0 +1,462 @@
+{
+  "status": "PROVISIONAL — AWAITING JOINT APPROVAL",
+  "note": "Illustrative fixture scores, hashes, IDs and timestamps. V2 cases are proposed expectations, not live endpoint evidence.",
+  "messages": {
+    "v1_request": {
+      "schema_version": "1.0.0",
+      "correlation": {
+        "request_id": "fixture_req_1",
+        "machine_id": "machine_001",
+        "generation": "fixture_gen_a",
+        "sample_id": "fixture_gen_a:machine_001:sample4",
+        "state_revision": 7,
+        "simulation_time": 4
+      },
+      "telemetry": {
+        "schema_version": "1.0.0",
+        "machine_id": "machine_001",
+        "simulation_time": 4,
+        "features": {
+          "air_temperature": 298,
+          "process_temperature": 310,
+          "rotational_speed": 1482,
+          "torque": 42.5,
+          "tool_wear": 6,
+          "product_type": "M"
+        }
+      }
+    },
+    "v1_response": {
+      "schema_version": "1.0.0",
+      "correlation": {
+        "request_id": "fixture_req_1",
+        "machine_id": "machine_001",
+        "generation": "fixture_gen_a",
+        "sample_id": "fixture_gen_a:machine_001:sample4",
+        "state_revision": 7,
+        "simulation_time": 4
+      },
+      "prediction_valid": true,
+      "predicted_class": "failure",
+      "model_score": 0.81,
+      "anomaly_detected": false,
+      "anomaly_score": 0.22,
+      "risk_level": "high",
+      "contributing_features": [
+        "torque",
+        "tool_wear"
+      ],
+      "model_version": "fixture-forest",
+      "intervention": {
+        "command_id": "fixture_cmd_1",
+        "command": "REDUCE_LOAD",
+        "issued_at": 4,
+        "expires_at": 5,
+        "parameters": {
+          "target_load": 0.7
+        }
+      }
+    },
+    "v2_request": {
+      "schema_version": "2.0.0",
+      "correlation": {
+        "request_id": "fixture_req_1",
+        "machine_id": "machine_001",
+        "generation": "fixture_gen_a",
+        "sample_id": "fixture_gen_a:machine_001:sample4",
+        "state_revision": 7,
+        "simulation_time": 4
+      },
+      "telemetry": {
+        "schema_version": "1.0.0",
+        "machine_id": "machine_001",
+        "simulation_time": 4,
+        "features": {
+          "air_temperature": 298,
+          "process_temperature": 310,
+          "rotational_speed": 1482,
+          "torque": 42.5,
+          "tool_wear": 6,
+          "product_type": "M"
+        }
+      },
+      "controller_session_id": "fixture_session_a",
+      "operational_context": {
+        "requested_load": 0.9,
+        "commanded_rpm": 1500,
+        "lifecycle": "RUNNING",
+        "last_acked_receipt_id": null
+      }
+    },
+    "v2_response": {
+      "schema_version": "2.0.0",
+      "correlation": {
+        "request_id": "fixture_req_1",
+        "machine_id": "machine_001",
+        "generation": "fixture_gen_a",
+        "sample_id": "fixture_gen_a:machine_001:sample4",
+        "state_revision": 7,
+        "simulation_time": 4
+      },
+      "prediction_valid": true,
+      "predicted_class": "failure",
+      "model_score": 0.81,
+      "anomaly_detected": false,
+      "anomaly_score": 0.22,
+      "risk_level": "high",
+      "contributing_features": [
+        "torque",
+        "tool_wear"
+      ],
+      "intervention": {
+        "command_id": "fixture_cmd_1",
+        "command": "REDUCE_LOAD",
+        "issued_at": 4,
+        "expires_at": 5,
+        "parameters": {
+          "target_load": 0.7
+        }
+      },
+      "controller_session_id": "fixture_session_a",
+      "model_identity": {
+        "version": "fixture-forest",
+        "artifact_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "dataset_manifest_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "preprocessing_id": "fixture-preprocessing",
+        "classification_threshold": 0.33,
+        "calibration": "none"
+      },
+      "policy_identity": {
+        "policy_id": "fixture-policy",
+        "policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "domain": {
+        "status": "in_domain",
+        "reason": null,
+        "violations": []
+      }
+    },
+    "ood_response": {
+      "schema_version": "2.0.0",
+      "correlation": {
+        "request_id": "fixture_req_1",
+        "machine_id": "machine_001",
+        "generation": "fixture_gen_a",
+        "sample_id": "fixture_gen_a:machine_001:sample4",
+        "state_revision": 7,
+        "simulation_time": 4
+      },
+      "prediction_valid": true,
+      "predicted_class": "failure",
+      "model_score": 0.81,
+      "anomaly_detected": false,
+      "anomaly_score": 0.22,
+      "risk_level": "unknown",
+      "contributing_features": [
+        "torque",
+        "tool_wear"
+      ],
+      "intervention": null,
+      "controller_session_id": "fixture_session_a",
+      "model_identity": {
+        "version": "fixture-forest",
+        "artifact_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "dataset_manifest_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "preprocessing_id": "fixture-preprocessing",
+        "classification_threshold": 0.33,
+        "calibration": "none"
+      },
+      "policy_identity": {
+        "policy_id": "fixture-policy",
+        "policy_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "domain": {
+        "status": "out_of_domain",
+        "reason": "dataset_range_violation",
+        "violations": [
+          {
+            "feature": "process_temperature",
+            "value": 318,
+            "observed_min": 305.7,
+            "observed_max": 313.8
+          }
+        ]
+      }
+    },
+    "executed_reduction": {
+      "schema_version": "2.0.0",
+      "receipt_id": "fixture_receipt_1",
+      "controller_session_id": "fixture_session_a",
+      "correlation": {
+        "request_id": "fixture_req_1",
+        "machine_id": "machine_001",
+        "generation": "fixture_gen_a",
+        "sample_id": "fixture_gen_a:machine_001:sample4",
+        "state_revision": 7,
+        "simulation_time": 4
+      },
+      "command_id": "fixture_cmd_1",
+      "outcome": "executed",
+      "reason": "simulator_command_committed",
+      "applied_at_simulation_time": 4,
+      "result_generation": "fixture_gen_a",
+      "result_revision": 8,
+      "applied_state": {
+        "lifecycle": "RUNNING",
+        "requested_load": 0.7,
+        "commanded_rpm": 1500,
+        "actual_rpm": 1482
+      }
+    },
+    "executed_shutdown": {
+      "schema_version": "2.0.0",
+      "receipt_id": "fixture_receipt_2",
+      "controller_session_id": "fixture_session_a",
+      "correlation": {
+        "request_id": "fixture_req_2",
+        "machine_id": "machine_001",
+        "generation": "fixture_gen_a",
+        "sample_id": "fixture_gen_a:machine_001:sample8",
+        "state_revision": 14,
+        "simulation_time": 8
+      },
+      "command_id": "fixture_cmd_2",
+      "outcome": "executed",
+      "reason": "simulator_command_committed",
+      "applied_at_simulation_time": 8,
+      "result_generation": "fixture_gen_a",
+      "result_revision": 15,
+      "applied_state": {
+        "lifecycle": "STOPPING",
+        "requested_load": 0.7,
+        "commanded_rpm": 0,
+        "actual_rpm": 1499
+      }
+    },
+    "rejected": {
+      "schema_version": "2.0.0",
+      "receipt_id": "fixture_receipt_3",
+      "controller_session_id": "fixture_session_a",
+      "correlation": {
+        "request_id": "fixture_req_1",
+        "machine_id": "machine_001",
+        "generation": "fixture_gen_a",
+        "sample_id": "fixture_gen_a:machine_001:sample4",
+        "state_revision": 7,
+        "simulation_time": 4
+      },
+      "command_id": "fixture_cmd_3",
+      "outcome": "rejected",
+      "reason": "outside_control_envelope",
+      "applied_at_simulation_time": null,
+      "result_generation": "fixture_gen_a",
+      "result_revision": 7,
+      "applied_state": null
+    },
+    "accepted": {
+      "schema_version": "2.0.0",
+      "receipt_id": "fixture_receipt_1",
+      "disposition": "accepted"
+    },
+    "duplicate": {
+      "schema_version": "2.0.0",
+      "receipt_id": "fixture_receipt_1",
+      "disposition": "duplicate"
+    }
+  },
+  "negative_cases": [
+    {
+      "base": "v2_request",
+      "patch": {
+        "op": "replace",
+        "path": "/operational_context/requested_load",
+        "value": 1.3
+      },
+      "expected": {
+        "status": 422,
+        "code": "invalid_request"
+      }
+    },
+    {
+      "base": "v2_request",
+      "patch": {
+        "op": "replace",
+        "path": "/operational_context/commanded_rpm",
+        "value": "1500"
+      },
+      "expected": {
+        "status": 422,
+        "code": "invalid_request"
+      }
+    },
+    {
+      "base": "v2_request",
+      "patch": {
+        "op": "remove",
+        "path": "/operational_context/last_acked_receipt_id"
+      },
+      "expected": {
+        "status": 422,
+        "code": "invalid_request"
+      }
+    },
+    {
+      "base": "v2_request",
+      "patch": {
+        "op": "add",
+        "path": "/telemetry/features/hidden_fault_label",
+        "value": "PWF"
+      },
+      "expected": {
+        "status": 422,
+        "code": "invalid_request"
+      }
+    },
+    {
+      "base": "v2_request",
+      "patch": {
+        "op": "replace",
+        "path": "/telemetry/simulation_time",
+        "value": 5
+      },
+      "expected": {
+        "status": 422,
+        "code": "correlation_mismatch"
+      }
+    },
+    {
+      "base": "v2_request",
+      "patch": {
+        "op": "replace",
+        "path": "/schema_version",
+        "value": "1.0.0"
+      },
+      "expected": {
+        "status": 422,
+        "code": "unsupported_schema"
+      }
+    },
+    {
+      "base": "executed_reduction",
+      "patch": {
+        "op": "replace",
+        "path": "/result_generation",
+        "value": "fixture_gen_b"
+      },
+      "expected": {
+        "status": 422,
+        "code": "receipt_generation_mismatch"
+      }
+    },
+    {
+      "base": "executed_reduction",
+      "patch": {
+        "op": "replace",
+        "path": "/result_revision",
+        "value": 7
+      },
+      "expected": {
+        "status": 422,
+        "code": "invalid_execution_receipt"
+      }
+    },
+    {
+      "base": "executed_reduction",
+      "patch": {
+        "op": "replace",
+        "path": "/applied_at_simulation_time",
+        "value": null
+      },
+      "expected": {
+        "status": 422,
+        "code": "invalid_execution_receipt"
+      }
+    },
+    {
+      "base": "executed_shutdown",
+      "patch": {
+        "op": "replace",
+        "path": "/applied_state/commanded_rpm",
+        "value": 1500
+      },
+      "expected": {
+        "status": 422,
+        "code": "invalid_shutdown_receipt"
+      }
+    },
+    {
+      "base": "rejected",
+      "patch": {
+        "op": "replace",
+        "path": "/outcome",
+        "value": "unknown"
+      },
+      "expected": {
+        "status": 422,
+        "code": "invalid_receipt_outcome"
+      }
+    },
+    {
+      "base": "executed_reduction",
+      "patch": {
+        "op": "replace",
+        "path": "/reason",
+        "value": "conflicting_terminal_result"
+      },
+      "expected": {
+        "status": 409,
+        "code": "conflicting_receipt_identity"
+      },
+      "precondition": "original accepted and persisted"
+    }
+  ],
+  "stateful_cases": [
+    {
+      "name": "lost_acknowledgement",
+      "steps": [
+        {
+          "message": "executed_reduction",
+          "effect": "commit receiver record; simulate lost reply"
+        },
+        {
+          "message": "executed_reduction",
+          "expect": "duplicate",
+          "effect": "no second command effect"
+        }
+      ]
+    },
+    {
+      "name": "retired_live_generation",
+      "steps": [
+        {
+          "action": "retire fixture_session_a and initialize fixture_gen_b"
+        },
+        {
+          "message": "v2_request",
+          "expected": {
+            "status": 412,
+            "code": "stale_controller_session"
+          }
+        },
+        {
+          "message": "executed_reduction",
+          "mode": "explicit historical reconciliation only",
+          "effect": "no update to the active controller session"
+        }
+      ]
+    },
+    {
+      "name": "invalid_future_result",
+      "steps": [
+        {
+          "message": "executed_reduction",
+          "modify": "result_revision below origin or applied timestamp past proposal expiry",
+          "expected": {
+            "status": 422,
+            "code": "invalid_execution_receipt"
+          }
+        }
+      ]
+    }
+  ]
+}

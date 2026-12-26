@@ -93,11 +93,11 @@ def test_history_rejects_unknown_schema_without_creating_run(tmp_path):
     database = tmp_path / "future.sqlite3"
     import sqlite3
     with sqlite3.connect(database) as connection:
-        connection.execute("PRAGMA user_version = 2")
+        connection.execute("PRAGMA user_version = 999")
     with pytest.raises(HistoryError, match="Unsupported history database version"):
         HistoryStore(str(database))
     with sqlite3.connect(database) as connection:
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 999
         assert connection.execute("SELECT name FROM sqlite_master WHERE name = 'runs'").fetchone() is None
 
 

@@ -6,6 +6,8 @@ from threading import RLock
 from uuid import uuid4
 from backend.schemas import MachineView, SimulationView, TelemetryView
 from backend.realtime.history import HistoryStore, Record
+from backend.intelligence.receipts import OperationalContext, ReceiptState
+from backend.realtime.receipt_ledger import ReceiptConflict
 from simulation.engine.manager import SimulationManager
 from simulation.faults.fault_engine import FaultMachine
 from simulation.faults.definitions import ProcessParameters, FaultKind, FaultSpec
@@ -25,6 +27,7 @@ class InferenceSnapshot:
     revision: int
     sample_id: str
     sample: TelemetrySample
+    context: OperationalContext
 
 
 class ServiceError(Exception):
@@ -125,7 +128,7 @@ class SimulationService:
                 raise ServiceError(412, "stale_generation", "The simulation was reset or restarted. Review the current state before submitting again.")
             yield
 
-    def inference_snapshot(self, identifier: str) -> InferenceSnapshot:
+    def inference_snapshot(self, identifier: str, *, controller_session_id: str | None = None) -> InferenceSnapshot:
         with self.integration_guard():
             self._machine(self._manager, identifier)
             sample = self._cache[identifier]
@@ -134,9 +137,32 @@ class SimulationService:
                 raise ServiceError(409, "stale_telemetry", "Advance to a new telemetry sample")
             if not sample.inference.eligible:
                 raise ServiceError(409, "ineligible_machine", "Machine is not eligible for inference")
-            return InferenceSnapshot(
-                self.generation, self._revision, f"{self.generation}:{identifier}:{timestamp.hex()}", sample,
+            acknowledged = None
+            if controller_session_id is not None:
+                if self.history is None:
+                    raise ServiceError(503, "history_required", "Controller sessions require history storage")
+                try:
+                    self.history.receipts.require_active(controller_session_id, self.generation)
+                except ReceiptConflict as error:
+                    raise ServiceError(409, str(error), "Controller session is no longer active") from error
+                acknowledged = self.history.receipts.last_acknowledged(controller_session_id, identifier)
+            operational = sample.operational
+            sample_id = f"{self.generation}:{identifier}:{timestamp.hex()}"
+            context = OperationalContext(
+                machine_id=identifier, generation=self.generation, state_revision=self._revision,
+                simulation_time=timestamp, sample_id=sample_id, requested_load=operational.requested_load,
+                commanded_rpm=operational.commanded_rpm, lifecycle=operational.lifecycle,
+                controller_session_id=controller_session_id, last_acked_receipt_id=acknowledged,
             )
+            return InferenceSnapshot(self.generation, self._revision, sample_id, sample, context)
+
+    def receipt_observation(self, identifier):
+        """Read the authoritative command result, including measured and commanded RPM."""
+        with self.integration_guard():
+            machine = self._machine(self._manager, identifier).get_observation()
+            state = ReceiptState(lifecycle=machine.lifecycle.value, requested_load=machine.requested_load,
+                                 commanded_rpm=machine.commanded_rpm, actual_rpm=machine.state.actual_rpm)
+            return self.generation, self._revision, self._manager.elapsed_seconds, state
 
     def is_current(self, snapshot: InferenceSnapshot) -> bool:
         with self.integration_guard():
