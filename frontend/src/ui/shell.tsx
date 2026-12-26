@@ -95,7 +95,7 @@ export function App() {
   if (location.pathname === '/kinetic') {
     return (
       <RouteError key="/kinetic">
-        <Suspense fallback={<div style={{ height: '100dvh', display: 'grid', placeItems: 'center', background: '#070b10', color: '#d8c2a2', fontFamily: 'var(--mono)', fontSize: 12 }}>OPENING KINETIC STUDIO…</div>}>
+        <Suspense fallback={<div style={{ height: '100dvh', display: 'grid', placeItems: 'center', background: 'radial-gradient(circle at 64% 40%, #162430 0%, #070c12 72%)', color: '#d8c2a2', fontFamily: 'var(--mono)', fontSize: 11, letterSpacing: '0.2em' }}>SENTINEL · OPENING KINETIC MATTER</div>}>
           <KineticStudio />
         </Suspense>
       </RouteError>
@@ -105,12 +105,12 @@ export function App() {
     <a href="#workspace" className="skip-link" onClick={e => { e.preventDefault(); main.current?.focus() }}>Skip to content</a>
     <aside className="sidebar">
       <NavLink className="brand" to="/" end><span className="brand-mark"><Activity size={24} aria-hidden="true" /></span>
-        <span><strong>SENTINEL</strong><small>INDUSTRIAL SYSTEMS</small></span></NavLink>
+        <span><strong>SENTINEL</strong><small>KINETIC MATTER</small></span></NavLink>
       <nav aria-label="Operations navigation">
         <p className="nav-label">WORKSPACE</p>
         {workspace.map(({to, label, icon: Icon}) => <NavLink key={to} to={to} end={to === '/'}><Icon size={18} aria-hidden="true" />{label}</NavLink>)}
       </nav>
-      <div className="sidebar-footer"><span className="signal-dot" /><span>Simulation workspace</span><b>F10</b></div>
+      <div className="sidebar-footer"><span className="signal-dot" /><span>Kinetic workspace</span><b>F12</b></div>
     </aside>
     <div className="workspace">
       <Context />

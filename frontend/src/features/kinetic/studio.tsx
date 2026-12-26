@@ -1,12 +1,15 @@
 /*
  * Project SENTINEL — Architectural Exhibition Studio & Softbox PMREM Lighting
+ * Supports smooth lighting/atmosphere interpolation between KSC-01 (cool petrol-obsidian)
+ * and S-01 Monolith 5X (warm champagne-titanium), plus a restrained 1.2s entrance fade-in.
  */
-import { useEffect, useLayoutEffect, useMemo } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import {
-  BackSide, BoxGeometry, CanvasTexture, Color, Mesh, MeshBasicMaterial,
-  PMREMGenerator, Scene, SRGBColorSpace,
+  BackSide, BoxGeometry, CanvasTexture, Color, DirectionalLight, Fog, HemisphereLight,
+  MathUtils, Mesh, MeshBasicMaterial, PMREMGenerator, PointLight, Scene, SRGBColorSpace,
 } from 'three'
+import { SUBJECT_THEMES } from './data'
 import { createCycloramaMaterial, type ProceduralTextures } from './materials'
 
 /** Soft radial studio contact shadow placed beneath hero or machine */
@@ -26,14 +29,38 @@ function createContactShadowTexture() {
   return tex
 }
 
-export function KineticStudio({ compact, isMachine, textures }: {
+export function KineticStudio({ compact, isMachine, reduced, textures }: {
   compact: boolean
   isMachine: boolean
+  reduced: boolean
   textures: ProceduralTextures
 }) {
   const { gl, scene, invalidate } = useThree()
   const cycloramaMat = useMemo(() => createCycloramaMaterial(), [])
   const contactTex = useMemo(() => createContactShadowTexture(), [])
+
+  const hemiRef = useRef<HemisphereLight>(null)
+  const keyRef = useRef<DirectionalLight>(null)
+  const rimRef = useRef<DirectionalLight>(null)
+  const copperRef = useRef<PointLight>(null)
+  const violetRef = useRef<PointLight>(null)
+  const fadeRef = useRef(reduced ? 1 : 0)
+
+  const theme = isMachine ? SUBJECT_THEMES.machine : SUBJECT_THEMES.core
+  const targetColors = useMemo(() => ({
+    top: new Color(theme.cyclorama.top),
+    mid: new Color(theme.cyclorama.mid),
+    horizon: new Color(theme.cyclorama.horizon),
+    warmGlow: new Color(theme.cyclorama.warmGlow),
+    violetHint: new Color(theme.cyclorama.violetHint),
+    floor: new Color(theme.cyclorama.floor),
+    fog: new Color(theme.fog),
+    key: new Color(theme.keyColor),
+    rim: new Color(theme.rimColor),
+    copper: new Color(theme.copperColor),
+    hemiSky: new Color(theme.hemiSky),
+    hemiGround: new Color(theme.hemiGround),
+  }), [theme])
 
   useEffect(() => () => {
     cycloramaMat.dispose()
@@ -95,6 +122,54 @@ export function KineticStudio({ compact, isMachine, textures }: {
     }
   }, [gl, scene, compact, invalidate])
 
+  // Smooth atmosphere, lighting temperature & ~1.2s restrained light-rig fade-in
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(0.05, Math.max(0.001, rawDelta))
+    const lerp = reduced ? 1 : 1 - Math.exp(-dt * 4.2)
+
+    // Fade light rig in gently over ~1.2s on initial arrival
+    if (fadeRef.current < 1) {
+      fadeRef.current = reduced ? 1 : Math.min(1, fadeRef.current + dt / 1.2)
+    }
+    const fade = 0.25 + 0.75 * (1 - Math.pow(1 - fadeRef.current, 3))
+
+    cycloramaMat.uniforms.uTopColor!.value.lerp(targetColors.top, lerp)
+    cycloramaMat.uniforms.uMidColor!.value.lerp(targetColors.mid, lerp)
+    cycloramaMat.uniforms.uHorizonColor!.value.lerp(targetColors.horizon, lerp)
+    cycloramaMat.uniforms.uWarmGlow!.value.lerp(targetColors.warmGlow, lerp)
+    cycloramaMat.uniforms.uVioletHint!.value.lerp(targetColors.violetHint, lerp)
+    cycloramaMat.uniforms.uFloorColor!.value.lerp(targetColors.floor, lerp)
+
+    if (scene.fog instanceof Fog) {
+      scene.fog.color.lerp(targetColors.fog, lerp)
+    }
+    if (scene.background instanceof Color) {
+      scene.background.lerp(targetColors.top, lerp)
+    }
+    gl.toneMappingExposure = MathUtils.lerp(gl.toneMappingExposure, theme.exposure * fade, lerp)
+
+    if (hemiRef.current) {
+      hemiRef.current.color.lerp(targetColors.hemiSky, lerp)
+      hemiRef.current.groundColor.lerp(targetColors.hemiGround, lerp)
+      hemiRef.current.intensity = MathUtils.lerp(hemiRef.current.intensity, theme.hemiIntensity * fade, lerp)
+    }
+    if (keyRef.current) {
+      keyRef.current.color.lerp(targetColors.key, lerp)
+      keyRef.current.intensity = MathUtils.lerp(keyRef.current.intensity, theme.keyIntensity * fade, lerp)
+    }
+    if (rimRef.current) {
+      rimRef.current.color.lerp(targetColors.rim, lerp)
+      rimRef.current.intensity = MathUtils.lerp(rimRef.current.intensity, theme.rimIntensity * fade, lerp)
+    }
+    if (copperRef.current) {
+      copperRef.current.color.lerp(targetColors.copper, lerp)
+      copperRef.current.intensity = MathUtils.lerp(copperRef.current.intensity, theme.copperIntensity * fade, lerp)
+    }
+    if (violetRef.current) {
+      violetRef.current.intensity = MathUtils.lerp(violetRef.current.intensity, theme.violetIntensity * fade, lerp)
+    }
+  })
+
   const plinthY = isMachine ? -0.025 : -1.30
   const plinthRadius = isMachine ? 3.15 : 1.02
 
@@ -105,13 +180,14 @@ export function KineticStudio({ compact, isMachine, textures }: {
     </mesh>
 
     {/* Soft Architectural Exhibition Lighting Rig */}
-    <hemisphereLight args={['#c8daec', '#3c3028', 0.58]} />
+    <hemisphereLight ref={hemiRef} args={[theme.hemiSky, theme.hemiGround, theme.hemiIntensity]} />
 
     {/* Primary Warm Key Light (champagne-ivory) */}
     <directionalLight
+      ref={keyRef}
       position={[4.8, 7.2, 5.6]}
-      color="#ffe7ca"
-      intensity={2.45}
+      color={theme.keyColor}
+      intensity={theme.keyIntensity}
       castShadow
       shadow-mapSize={[1024, 1024]}
       shadow-camera-left={isMachine ? -4.5 : -2.4}
@@ -125,13 +201,13 @@ export function KineticStudio({ compact, isMachine, textures }: {
     />
 
     {/* Cool Petrol/Sky Rim Light from left-rear */}
-    <directionalLight position={[-6.5, 4.2, -2.5]} color="#9ec4e6" intensity={1.45} />
+    <directionalLight ref={rimRef} position={[-6.5, 4.2, -2.5]} color={theme.rimColor} intensity={theme.rimIntensity} />
 
     {/* Warm Copper Edge Kicker (pulled back to avoid hot specular blowout on canopy) */}
-    <pointLight position={[5.6, 2.2, -4.4]} color="#e3a072" intensity={14} distance={15} decay={2} />
+    <pointLight ref={copperRef} position={[5.6, 2.2, -4.4]} color={theme.copperColor} intensity={theme.copperIntensity} distance={15} decay={2} />
 
     {/* Subtle Violet Top Fill Accent catching chamfered edges */}
-    <pointLight position={[-2.6, 4.2, -2.2]} color="#8b7cb8" intensity={10} distance={11} decay={2} />
+    <pointLight ref={violetRef} position={[-2.6, 4.2, -2.2]} color="#8b7cb8" intensity={theme.violetIntensity} distance={11} decay={2} />
 
     {/* Precision Metrology Exhibition Plinth / Surface Plate */}
     <group position={[0, plinthY, 0]}>

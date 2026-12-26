@@ -18,6 +18,9 @@ import {
 } from './materials'
 import { KineticStudio } from './studio'
 
+// Module-level binary GLB cache so switching KSC-01 <-> S-01 avoids duplicate downloads
+const glbBufferCache = new Map<string, ArrayBuffer>()
+
 export interface KineticStats {
   fps: number
   frames: number
@@ -27,6 +30,7 @@ export interface KineticStats {
   textures: number
   assetKiB: number
   loadMs: number
+  cached: boolean
   renderer: string
 }
 
@@ -58,7 +62,7 @@ function useKineticAsset(assetPath: string, textures: ProceduralTextures) {
   const [state, setState] = useState<
     | { status: 'loading' }
     | { status: 'failed'; message: string }
-    | { status: 'ready'; scene: Object3D; bytes: number; loadMs: number }
+    | { status: 'ready'; scene: Object3D; bytes: number; loadMs: number; cached: boolean }
   >({ status: 'loading' })
 
   useEffect(() => {
@@ -69,10 +73,20 @@ function useKineticAsset(assetPath: string, textures: ProceduralTextures) {
 
     void (async () => {
       try {
-        const url = import.meta.env.BASE_URL + assetPath
-        const res = await fetch(url, { signal: controller.signal })
-        if (!res.ok) throw new Error(`Asset returned HTTP ${res.status}.`)
-        const buf = await res.arrayBuffer()
+        const cachedBuf = glbBufferCache.get(assetPath)
+        let buf: ArrayBuffer
+        let cached = false
+        if (cachedBuf) {
+          // Pass a copy because GLTFLoader/parsers may inspect buffer views cleanly
+          buf = cachedBuf.slice(0)
+          cached = true
+        } else {
+          const url = import.meta.env.BASE_URL + assetPath
+          const res = await fetch(url, { signal: controller.signal })
+          if (!res.ok) throw new Error(`Asset returned HTTP ${res.status}.`)
+          buf = await res.arrayBuffer()
+          glbBufferCache.set(assetPath, buf.slice(0))
+        }
         const gltf = await new GLTFLoader().parseAsync(buf, '')
         if (controller.signal.aborted) {
           disposeObject(gltf.scene)
@@ -80,7 +94,13 @@ function useKineticAsset(assetPath: string, textures: ProceduralTextures) {
         }
         owned = gltf.scene
         enhanceKineticMaterials(owned, textures)
-        setState({ status: 'ready', scene: owned, bytes: buf.byteLength, loadMs: performance.now() - started })
+        setState({
+          status: 'ready',
+          scene: owned,
+          bytes: buf.byteLength,
+          loadMs: performance.now() - started,
+          cached,
+        })
       } catch (err) {
         if (!controller.signal.aborted) {
           setState({
@@ -115,7 +135,9 @@ interface RigProps {
   profileTrigger: number
   assetBytes: number
   loadMs: number
+  cached: boolean
   onFirstFrame: () => void
+  onUserInteract?: () => void
   onFailure: (message: string) => void
   pointerRef: React.MutableRefObject<{ x: number; y: number }>
 }
@@ -123,8 +145,8 @@ interface RigProps {
 function KineticRig(props: RigProps) {
   const {
     subject, model, mode, explode, previewSpin, reduced, shot, shotKey,
-    showAnnotations, onAnnotations, onStats, profileTrigger, assetBytes, loadMs,
-    onFirstFrame, onFailure, pointerRef,
+    showAnnotations, onAnnotations, onStats, profileTrigger, assetBytes, loadMs, cached,
+    onFirstFrame, onUserInteract, onFailure, pointerRef,
   } = props
   const { camera, gl, scene, size } = useThree()
   const spec = SUBJECTS[subject]
@@ -156,9 +178,11 @@ function KineticRig(props: RigProps) {
   const orbitRef = useRef<OrbitControls | null>(null)
   const flightRef = useRef<{
     fromEye: Vector3; toEye: Vector3; fromTarget: Vector3; toTarget: Vector3
-    fromFov: number; toFov: number; started: number
+    fromFov: number; toFov: number; started: number; duration: number
   } | null>(null)
   const userMovedRef = useRef(false)
+  const userInteractRef = useRef(onUserInteract)
+  userInteractRef.current = onUserInteract
 
   useLayoutEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return
@@ -166,8 +190,8 @@ function KineticRig(props: RigProps) {
     orbit.enableDamping = true
     orbit.dampingFactor = 0.06
     orbit.enablePan = false
-    orbit.minDistance = subject === 'machine' ? 1.15 : 0.65
-    orbit.maxDistance = subject === 'machine' ? 14 : 6.5
+    orbit.minDistance = subject === 'machine' ? 1.35 : 0.88
+    orbit.maxDistance = subject === 'machine' ? 14 : 6.8
     orbit.maxPolarAngle = Math.PI * 0.56
     orbit.minPolarAngle = 0.12
     orbitRef.current = orbit
@@ -175,6 +199,7 @@ function KineticRig(props: RigProps) {
     const stopFlight = () => {
       flightRef.current = null
       userMovedRef.current = true
+      userInteractRef.current?.()
     }
     gl.domElement.addEventListener('pointerdown', stopFlight, true)
     gl.domElement.addEventListener('wheel', stopFlight, { capture: true, passive: true })
@@ -194,7 +219,7 @@ function KineticRig(props: RigProps) {
     }
   }, [camera, gl, subject, onFailure])
 
-  // Trigger camera shot transition when shotKey or shot changes
+  // Trigger camera shot transition (with ~1.2s damped cinematic entrance settle on first mount)
   const hasInitRef = useRef(false)
   useLayoutEffect(() => {
     const orbit = orbitRef.current
@@ -202,13 +227,32 @@ function KineticRig(props: RigProps) {
     const toEye = new Vector3(...shot.eye)
     const toTarget = new Vector3(...shot.target)
     userMovedRef.current = false
-    if (!hasInitRef.current || reduced) {
+    if (reduced) {
       camera.position.copy(toEye)
       orbit.target.copy(toTarget)
       camera.fov = shot.fov
       camera.updateProjectionMatrix()
       orbit.update()
       flightRef.current = null
+      hasInitRef.current = true
+    } else if (!hasInitRef.current) {
+      const startEye = toEye.clone().multiplyScalar(1.22)
+      startEye.y += subject === 'machine' ? 0.55 : 0.34
+      camera.position.copy(startEye)
+      orbit.target.copy(toTarget)
+      camera.fov = shot.fov + 4
+      camera.updateProjectionMatrix()
+      orbit.update()
+      flightRef.current = {
+        fromEye: startEye,
+        toEye,
+        fromTarget: toTarget.clone(),
+        toTarget,
+        fromFov: shot.fov + 4,
+        toFov: shot.fov,
+        started: performance.now(),
+        duration: 1200,
+      }
       hasInitRef.current = true
     } else {
       flightRef.current = {
@@ -219,9 +263,10 @@ function KineticRig(props: RigProps) {
         fromFov: camera.fov,
         toFov: shot.fov,
         started: performance.now(),
+        duration: 860,
       }
     }
-  }, [camera, shot, shotKey, reduced])
+  }, [camera, shot, shotKey, reduced, subject])
 
   // Reset init flag on subject change
   useLayoutEffect(() => {
@@ -311,7 +356,7 @@ function KineticRig(props: RigProps) {
     if (orbit && camera instanceof PerspectiveCamera) {
       const flight = flightRef.current
       if (flight) {
-        const p = Math.min(1, (performance.now() - flight.started) / 850)
+        const p = Math.min(1, (performance.now() - flight.started) / flight.duration)
         // Smooth cubic ease-out
         const ease = 1 - Math.pow(1 - p, 3)
         camera.position.lerpVectors(flight.fromEye, flight.toEye, ease)
@@ -355,6 +400,7 @@ function KineticRig(props: RigProps) {
           textures: gl.info.memory.textures,
           assetKiB: Math.round(assetBytes / 1024),
           loadMs: Math.round(loadMs),
+          cached,
           renderer: String(ctx.getParameter(dbg?.UNMASKED_RENDERER_WEBGL ?? ctx.RENDERER)),
         })
       }
@@ -372,15 +418,18 @@ function KineticRig(props: RigProps) {
             a.position[2] + (a.explodeVec ? a.explodeVec[2] * anim.explode : 0),
           )
           tmpVec.project(camera)
+          const sx = ((tmpVec.x + 1) / 2) * size.width
+          const sy = ((-tmpVec.y + 1) / 2) * size.height
+          const inSafeBand = sy >= 104 && sy <= size.height - 148 && sx >= 140 && sx <= size.width - 140
           return {
             id: a.id,
             tag: a.tag,
             title: a.title,
             detail: a.detail,
             align: a.align ?? 'right',
-            x: ((tmpVec.x + 1) / 2) * size.width,
-            y: ((-tmpVec.y + 1) / 2) * size.height,
-            visible: tmpVec.z > -1 && tmpVec.z < 1 && tmpVec.x > -0.95 && tmpVec.x < 0.95 && tmpVec.y > -0.9 && tmpVec.y < 0.9,
+            x: sx,
+            y: sy,
+            visible: tmpVec.z > -1 && tmpVec.z < 1 && inSafeBand,
           }
         })
         onAnnotations(projected)
@@ -414,6 +463,7 @@ export function KineticViewport(props: {
   onAnnotations: (items: ProjectedAnnotation[]) => void
   onStats: (stats: KineticStats) => void
   onLoadState: (state: 'loading' | 'ready' | 'failed', message?: string) => void
+  onUserInteract?: () => void
   onFailure: (message: string) => void
   pointerRef: React.MutableRefObject<{ x: number; y: number }>
 }) {
@@ -442,9 +492,9 @@ export function KineticViewport(props: {
           gl.toneMappingExposure = 1.12
         }}
       >
-        <color attach="background" args={['#0b1118']} />
-        <fog attach="fog" args={['#0e151d', 14, 34]} />
-        <KineticStudio compact={props.compact} isMachine={props.subject === 'machine'} textures={textures} />
+        <color attach="background" args={['#091018']} />
+        <fog attach="fog" args={['#0c151f', 14, 34]} />
+        <KineticStudio compact={props.compact} isMachine={props.subject === 'machine'} reduced={props.reduced} textures={textures} />
         {asset.status === 'ready' && (
           <KineticRig
             subject={props.subject}
@@ -461,7 +511,9 @@ export function KineticViewport(props: {
             profileTrigger={props.profileTrigger}
             assetBytes={asset.bytes}
             loadMs={asset.loadMs}
+            cached={asset.cached}
             onFirstFrame={() => props.onLoadState('ready')}
+            onUserInteract={props.onUserInteract}
             onFailure={props.onFailure}
             pointerRef={props.pointerRef}
           />

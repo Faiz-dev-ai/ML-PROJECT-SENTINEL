@@ -1,14 +1,17 @@
 /*
- * Project SENTINEL — F12-B Stage 1: KINETIC MATTER
- * Full-viewport creative showcase demonstrating the new artistic identity,
- * sculpted KSC-01 Spindle Core & S-01 Monolith 5-Axis Machining Center.
+ * Project SENTINEL — F12-B Stage 2: KINETIC MATTER
+ * Unified spatial website experience connecting the approved KSC-01 Spindle Core
+ * and S-01 Monolith 5X directly to SENTINEL's operational pages.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Gauge, Pause, Play, Tag } from 'lucide-react'
+import { ArrowUpRight, Gauge, Menu, Pause, Play, RotateCcw, Tag, X } from 'lucide-react'
 import { useLive } from '../../live/store'
 import { value } from '../../ui/format'
-import { SUBJECTS, type CameraShot, type SubjectId } from './data'
+import {
+  CAPABILITIES, CHAPTERS, OPERATIONAL_LINKS, SUBJECTS,
+  type CameraShot, type ChapterSpec, type SubjectId,
+} from './data'
 import type { VisualMode } from './materials'
 import { KineticViewport, type KineticStats, type ProjectedAnnotation } from './viewport'
 import './kinetic.css'
@@ -48,6 +51,8 @@ export default function KineticStudioPage() {
   const [explode, setExplode] = useState(0)
   const [activeShotId, setActiveShotId] = useState('hero')
   const [shotKey, setShotKey] = useState(0)
+  const [activeChapterId, setActiveChapterId] = useState<string | null>(CHAPTERS[0]!.id)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [showAnnotations, setShowAnnotations] = useState(false)
   const [previewSpin, setPreviewSpin] = useState(true)
   const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
@@ -55,6 +60,7 @@ export default function KineticStudioPage() {
   const [annotations, setAnnotations] = useState<ProjectedAnnotation[]>([])
   const [profileTrigger, setProfileTrigger] = useState(0)
   const [stats, setStats] = useState<KineticStats | null>(null)
+  const [entered, setEntered] = useState(false)
   const pointerRef = useRef({ x: 0, y: 0 })
 
   const compact = useMedia('(max-width: 860px)')
@@ -68,9 +74,23 @@ export default function KineticStudioPage() {
 
   const spec = SUBJECTS[subject]
   const activeShot: CameraShot = spec.shots.find(s => s.id === activeShotId) ?? spec.shots[0]!
+  const activeChapter: ChapterSpec | null = activeChapterId
+    ? (CHAPTERS.find(c => c.id === activeChapterId) ?? null)
+    : null
+
+  // Restrained editorial reveal synchronized with the ~1.2s camera settle
+  useEffect(() => {
+    if (reduced) {
+      setEntered(true)
+      return
+    }
+    const id = window.requestAnimationFrame(() => setEntered(true))
+    return () => window.cancelAnimationFrame(id)
+  }, [reduced])
 
   const switchSubject = useCallback((next: SubjectId) => {
     setSubject(next)
+    setActiveChapterId(null)
     setActiveShotId(SUBJECTS[next].shots[0]!.id)
     setMode(SUBJECTS[next].defaultMode)
     setExplode(0)
@@ -80,11 +100,39 @@ export default function KineticStudioPage() {
     setProfileTrigger(0)
   }, [])
 
+  const applyChapter = useCallback((chapter: ChapterSpec) => {
+    setActiveChapterId(chapter.id)
+    setSubject(chapter.subject)
+    setActiveShotId(chapter.shotId)
+    setMode(chapter.mode)
+    setExplode(chapter.explode)
+    setShowAnnotations(Boolean(chapter.showAnnotations))
+    setShotKey(k => k + 1)
+    if (chapter.subject !== subject) {
+      setAnnotations([])
+      setStats(null)
+    }
+  }, [subject])
+
   const selectShot = useCallback((shot: CameraShot) => {
+    setActiveChapterId(null)
     setActiveShotId(shot.id)
     if (shot.mode) setMode(shot.mode)
     if (shot.explode !== undefined) setExplode(shot.explode)
     setShotKey(k => k + 1)
+  }, [])
+
+  const resetView = useCallback(() => {
+    const hero = SUBJECTS[subject].shots[0]!
+    setActiveShotId(hero.id)
+    setMode(SUBJECTS[subject].defaultMode)
+    setExplode(0)
+    setShotKey(k => k + 1)
+  }, [subject])
+
+  const handleUserInteract = useCallback(() => {
+    // User drag/zoom immediately takes priority over active chapter choreography
+    setActiveChapterId(prev => (prev ? null : prev))
   }, [])
 
   const onLoadState = useCallback((status: 'loading' | 'ready' | 'failed', message?: string) => {
@@ -102,12 +150,29 @@ export default function KineticStudioPage() {
     pointerRef.current.y = (0.5 - e.clientY / window.innerHeight) * 2
   }, [])
 
+  const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape' && menuOpen) setMenuOpen(false)
+  }, [menuOpen])
+
+  const eyebrowText = activeChapter
+    ? activeChapter.eyebrow
+    : `${spec.code} · ${mode === 'blueprint' ? 'BLUEPRINT STUDY' : mode === 'cutaway' ? 'ILLUSTRATIVE CUTAWAY' : 'MECHANICAL SCULPTURE'}`
+
+  const headlineText = activeChapter ? activeChapter.headline : spec.name
+  const subtitleText = activeChapter ? activeChapter.copy : spec.subtitle
+  const isChapter04 = activeChapter?.id === 'intelligence'
+
   return (
-    <div className="km-root" onPointerMove={handlePointerMove}>
+    <div
+      className={`km-root ${entered ? 'is-entered' : ''}`}
+      data-subject={subject}
+      onPointerMove={handlePointerMove}
+      onKeyDown={onKeyDown}
+    >
       {/* Monumental layered background typography */}
       <div className="km-hero-wordmark" aria-hidden="true">
-        <span>KINETIC</span>
-        <span>MATTER</span>
+        <span>{subject === 'core' ? 'KINETIC' : 'MONOLITH'}</span>
+        <span>{subject === 'core' ? 'MATTER' : 'SERIES 01'}</span>
       </div>
 
       {/* Full-viewport 3D sculpture stage */}
@@ -127,22 +192,27 @@ export default function KineticStudioPage() {
             onAnnotations={setAnnotations}
             onStats={setStats}
             onLoadState={onLoadState}
+            onUserInteract={handleUserInteract}
             onFailure={onFailure}
             pointerRef={pointerRef}
           />
         )}
       </div>
 
+      {/* Atmospheric vignette + editorial legibility scrim */}
       <div className="km-vignette" aria-hidden="true" />
+      <div className="km-editorial-scrim" aria-hidden="true" />
 
-      {/* Minimal spatial top bar */}
+      {/* Unified editorial top bar */}
       <header className="km-topbar">
-        <Link to="/" className="km-brand" aria-label="Return to SENTINEL operations console">
-          <strong>SENTINEL</strong>
-          <span>STAGE 01</span>
-        </Link>
+        <div className="km-topbar-left">
+          <Link to="/" className="km-brand" aria-label="Open SENTINEL factory workspace">
+            <strong>SENTINEL</strong>
+            <span>KINETIC MATTER</span>
+          </Link>
+        </div>
 
-        <nav className="km-nav-pills" aria-label="Creative showcase switcher">
+        <nav className="km-nav-pills" aria-label="Mechanical subject switcher">
           <button
             type="button"
             aria-pressed={subject === 'core'}
@@ -158,18 +228,100 @@ export default function KineticStudioPage() {
             S-01 Monolith
           </button>
           <Link to="/" className="km-console-link">
-            Console <ArrowUpRight size={12} aria-hidden="true" />
+            Factory <ArrowUpRight size={12} aria-hidden="true" />
           </Link>
+          <button
+            type="button"
+            className="km-menu-btn"
+            aria-expanded={menuOpen}
+            aria-controls="km-ops-drawer"
+            aria-label={menuOpen ? 'Close workspace navigation' : 'Open workspace navigation'}
+            onClick={() => setMenuOpen(v => !v)}
+          >
+            {menuOpen ? <X size={14} aria-hidden="true" /> : <Menu size={14} aria-hidden="true" />}
+            <span>Routes</span>
+          </button>
         </nav>
       </header>
 
-      {/* Asymmetrical editorial title block */}
-      <section className="km-editorial" aria-label="Mechanical asset introduction">
-        <span className="km-eyebrow">{spec.code} · {mode === 'blueprint' ? 'BLUEPRINT STUDY' : mode === 'cutaway' ? 'ILLUSTRATIVE CUTAWAY' : 'MECHANICAL SCULPTURE'}</span>
-        <h1 className="km-title">{spec.name}</h1>
-        <p className="km-subtitle">{spec.subtitle}</p>
+      {/* Slide-down unified workspace navigation drawer */}
+      {menuOpen && (
+        <nav id="km-ops-drawer" className="km-ops-drawer" aria-label="Operational destinations">
+          <div className="km-ops-drawer-head">
+            <span>SENTINEL WORKSPACE</span>
+            <small>Direct operational access</small>
+          </div>
+          <div className="km-ops-grid">
+            {OPERATIONAL_LINKS.map(item => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="km-ops-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                <span>{item.label}</span>
+                <ArrowUpRight size={13} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
+
+      {/* Asymmetrical editorial hero / chapter block */}
+      <section className="km-editorial" aria-label="Mechanical narrative and identity">
+        <span className="km-eyebrow">{eyebrowText}</span>
+        <h1 className="km-title">{headlineText}</h1>
+        <p className="km-subtitle">{subtitleText}</p>
         <p className="km-spec">{spec.specLine}</p>
+
+        <div className="km-hero-actions">
+          <Link to="/" className="km-cta-primary">
+            Open Factory <ArrowUpRight size={13} aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            className="km-cta-secondary"
+            onClick={() => {
+              const idx = activeChapter ? CHAPTERS.findIndex(c => c.id === activeChapter.id) : -1
+              const next = CHAPTERS[(idx + 1) % CHAPTERS.length]!
+              applyChapter(next)
+            }}
+          >
+            {activeChapter?.id === 'intelligence' ? 'Restart story' : activeChapter ? 'Next chapter' : 'Explore story'}
+          </button>
+        </div>
       </section>
+
+      {/* Optional, interruptible chapter rail */}
+      <nav className="km-chapters" aria-label="Narrative chapters">
+        {CHAPTERS.map(ch => {
+          const active = activeChapterId === ch.id
+          return (
+            <button
+              key={ch.id}
+              type="button"
+              className="km-chapter-btn"
+              aria-current={active ? 'step' : undefined}
+              onClick={() => applyChapter(ch)}
+            >
+              <span className="km-chapter-idx">{ch.index}</span>
+              <span className="km-chapter-label">{ch.label}</span>
+            </button>
+          )
+        })}
+      </nav>
+
+      {/* Chapter 04 operational capabilities strip (no fabricated ML results) */}
+      {isChapter04 && (
+        <section className="km-capabilities" aria-label="SENTINEL operational capabilities">
+          {CAPABILITIES.map(cap => (
+            <Link key={cap.label} to={cap.to} className="km-cap-item">
+              <strong>{cap.label} <ArrowUpRight size={12} aria-hidden="true" /></strong>
+              <span>{cap.detail}</span>
+            </Link>
+          ))}
+        </section>
+      )}
 
       {/* Honest live vs illustrative status indicator */}
       <aside className="km-status-corner" aria-label="Motion source indicator">
@@ -209,7 +361,7 @@ export default function KineticStudioPage() {
           <strong>{stats.fps} FPS OBSERVED · {stats.frames} FRAMES</strong>
           <span>{stats.calls} draw calls · {value(stats.triangles)} triangles</span>
           <span>{stats.geometries} geometries · {stats.textures} textures</span>
-          <span>{value(stats.assetKiB)} KiB GLB · {stats.loadMs} ms load</span>
+          <span>{value(stats.assetKiB)} KiB GLB · {stats.loadMs} ms ({stats.cached ? 'cached' : 'fetch'})</span>
           <span>{stats.renderer}</span>
         </output>
       )}
@@ -272,6 +424,14 @@ export default function KineticStudioPage() {
               onClick={() => setShowAnnotations(v => !v)}
             >
               <Tag size={13} aria-hidden="true" /> Notes
+            </button>
+            <button
+              type="button"
+              aria-label="Reset camera and assembly view"
+              title="Reset view"
+              onClick={resetView}
+            >
+              <RotateCcw size={13} aria-hidden="true" />
             </button>
             {!isBackendLive && (
               <button
