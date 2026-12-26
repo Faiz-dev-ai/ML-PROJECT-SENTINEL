@@ -99,6 +99,9 @@ def _collect(player: Playback, after: int | None):
                 ambient_temperature_k=machine.environment.ambient_temperature,
                 tool_wear_minutes=view.dataset_wear_minutes,
                 active_cutting_minutes=machine.state.tool_usage_minutes,
+                completed_cycles=view.completed_cycles,
+                # A committed step result describes this machine's current simulation endpoint.
+                physics_sample_time_seconds=view.simulation_time if machine.latest is not None else None,
                 fault_active=fault, maintenance_active=maintenance,
                 latest_prediction=player.intelligence.latest(machine.machine_id),
             ))

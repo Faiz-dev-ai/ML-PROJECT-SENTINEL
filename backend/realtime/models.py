@@ -107,6 +107,8 @@ class LiveMachine(BaseModel):
     ambient_temperature_k: float
     tool_wear_minutes: float
     active_cutting_minutes: float
+    completed_cycles: int = Field(ge=0)
+    physics_sample_time_seconds: Number | None
     fault_active: bool
     maintenance_active: bool
     latest_prediction: PredictionRecord | None

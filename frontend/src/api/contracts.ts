@@ -62,7 +62,9 @@ export const machine = z.object({
   machine_id: identifier, lifecycle, actual_rpm: number, commanded_rpm: number, operating_load: load,
   torque_nm: number.nullable(), mechanical_power_w: number.nullable(),
   process_temperature_k: number, ambient_temperature_k: number, tool_wear_minutes: number,
-  active_cutting_minutes: number, fault_active: z.boolean(), maintenance_active: z.boolean(),
+  active_cutting_minutes: number, completed_cycles: cursor.optional(),
+  physics_sample_time_seconds: number.nullable().optional(),
+  fault_active: z.boolean(), maintenance_active: z.boolean(),
   latest_prediction: prediction.nullable(),
 })
 export const liveState = z.object({
@@ -73,6 +75,8 @@ export const liveState = z.object({
     m.latest_prediction.prediction.correlation.generation === x.generation &&
     m.latest_prediction.prediction.correlation.machine_id === m.machine_id &&
     m.latest_prediction.prediction.correlation.simulation_time <= x.simulation_time)))
+  .refine(x => x.machines.every(m => m.physics_sample_time_seconds == null ||
+    m.physics_sample_time_seconds <= x.simulation_time))
 export const telemetry = z.object({
   telemetry: z.object({ schema_version: z.literal('1.0.0'), machine_id: identifier, simulation_time: number, features }),
   operational: z.object({
