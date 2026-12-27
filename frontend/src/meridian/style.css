@@ -1,0 +1,484 @@
+.static body {
+  background: #10191e center 30% / contain no-repeat url(/arc-static.jpg);
+}
+.static .ops {
+  background-position: center 20%;
+}
+.static .ops main {
+  background: transparent;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  color: #f8f4e9;
+  background: #10191e;
+  font:
+    500 16px 'Manrope Variable',
+    sans-serif;
+  --pad: 4.4vw;
+  --accent: #ffab66;
+  --line: #eee6d94d;
+}
+body,
+h1,
+p {
+  margin: 0;
+}
+body {
+  background: center/cover no-repeat;
+  height: 100dvh;
+  overflow: hidden;
+}
+canvas,
+.wash {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.wash {
+  pointer-events: none;
+  background:
+    linear-gradient(#080f14de, transparent 23%, transparent 56%, #070e13eb),
+    radial-gradient(ellipse at center, transparent 50%, #08101555);
+}
+button,
+a {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  transition:
+    color 0.25s,
+    background 0.25s;
+  min-height: 44px;
+}
+button:hover,
+a:hover,
+button[aria-pressed='true'] {
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+header,
+nav,
+.brand,
+.transport,
+#stations,
+#explore,
+.track,
+footer {
+  display: flex;
+  align-items: center;
+}
+header {
+  position: absolute;
+  top: 0;
+  left: var(--pad);
+  right: var(--pad);
+  height: clamp(70px, 10vh, 95px);
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  z-index: 3;
+}
+.brand {
+  font-weight: 850;
+  letter-spacing: 0.065em;
+  font-size: 19px;
+  gap: 17px;
+}
+i {
+  background: var(--accent);
+  width: 6px;
+  height: 21px;
+  transform: skew(-21deg);
+  box-shadow:
+    9px 0 var(--accent),
+    -9px 0 var(--accent);
+  margin: 0 4px 0 13px;
+}
+nav {
+  gap: 3.1vw;
+  font-size: 14px;
+  font-weight: 650;
+}
+.hero #film,
+.intro #film,
+.detail #work {
+  color: var(--accent);
+}
+#op {
+  border: 1px solid #fffb;
+  border-radius: 32px;
+  padding: 0 22px;
+  font-size: 14px;
+  font-weight: 700;
+}
+#op span {
+  font-size: 18px;
+  margin-left: 9px;
+}
+#op:hover,
+#explore:hover {
+  background: #fff;
+  color: #152129;
+}
+#menu,
+.mobile {
+  display: none;
+}
+section,
+.transport,
+#explore,
+#loader,
+#fallback {
+  position: absolute;
+  left: var(--pad);
+  bottom: 7vh;
+}
+h1 {
+  font-size: clamp(44px, 5vw, 98px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.065em;
+}
+em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.06em;
+}
+small,
+#fallback,
+#loader {
+  font:
+    12px 'IBM Plex Mono',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+}
+small {
+  display: block;
+  margin-bottom: 14px;
+}
+section {
+  animation: rise 0.65s both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+#intro {
+  bottom: 14vh;
+  text-shadow: 0 2px 24px black;
+}
+.transport {
+  gap: 16px;
+  font-size: 14px;
+  bottom: 4vh;
+}
+.hero .transport {
+  left: auto;
+  right: var(--pad);
+  bottom: 7vh;
+}
+#play,
+#stations button:is(:first-child, :last-child) {
+  border-radius: 50%;
+  width: 44px;
+  border: 1px solid var(--line);
+  font-size: 19px;
+}
+.track {
+  background: var(--line);
+  height: 2px;
+  width: 10vw;
+}
+.track b {
+  background: var(--accent);
+  height: 100%;
+  width: 100%;
+  transform-origin: left;
+}
+#explore {
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 14px;
+  font-size: 15px;
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  padding: 0 21px;
+  height: 50px;
+}
+#explore span {
+  font-size: 21px;
+  color: var(--accent);
+}
+#loader {
+  bottom: 48%;
+  background: #10191e;
+  padding: 1em;
+}
+#fallback {
+  top: 12vh;
+  bottom: auto;
+  right: var(--pad);
+  left: auto;
+  font-size: 11px;
+  background: #10191e;
+  padding: 5px;
+}
+#inspection {
+  bottom: 17vh;
+  max-width: 390px;
+  text-shadow: 0 2px 12px #000;
+}
+.detail .wash,
+.intro .wash {
+  background:
+    linear-gradient(#071017ed, transparent 29%, transparent 48%, #060d13 97%),
+    linear-gradient(50deg, #081119ad, transparent 60%);
+}
+p {
+  line-height: 1.55;
+  margin: 14px 0;
+  font-size: 15px;
+}
+#stations {
+  position: absolute;
+  bottom: 5vh;
+  left: var(--pad);
+  right: var(--pad);
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+#point {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+#point:before,
+#point:after {
+  content: '';
+  position: absolute;
+  background: var(--accent);
+}
+#point:before {
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  left: -5px;
+  top: -5px;
+  box-shadow: 0 0 0 7px #fc953647;
+}
+#point:after {
+  height: 1px;
+  width: 22vw;
+  transform-origin: left;
+  transform: rotate(153deg);
+}
+#identity {
+  top: 15vh;
+  bottom: auto;
+}
+#identity h1 {
+  font-size: clamp(35px, 3.5vw, 65px);
+}
+#identity button {
+  font-size: 14px;
+  margin-right: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.ops .wash {
+  background:
+    linear-gradient(#081017 0%, transparent 60%, #081017),
+    linear-gradient(90deg, transparent 55%, #071219 90%);
+}
+aside {
+  position: absolute;
+  right: var(--pad);
+  width: 21vw;
+  top: 26vh;
+}
+aside div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+button:disabled {
+  cursor: default;
+  background: #f5efe611;
+  color: #c2c7c9;
+  font-size: 14px;
+}
+footer {
+  position: absolute;
+  bottom: 0;
+  left: var(--pad);
+  right: var(--pad);
+  border-top: 1px solid var(--line);
+  padding: 3vh 0;
+  justify-content: space-between;
+  font-size: 13px;
+}
+strong {
+  display: block;
+  font: 24px 'IBM Plex Mono';
+  margin-top: 6px;
+}
+dialog {
+  background: #f5f0e7;
+  color: #152129;
+  border: 0;
+  width: min(450px, 94vw);
+  padding: 32px;
+}
+dialog::backdrop {
+  background: #071119aa;
+}
+dialog a,
+.mobile button {
+  display: block;
+  border-top: 1px solid #19212644;
+  padding: 13px 0;
+  width: 100%;
+  text-align: left;
+}
+dialog a:hover,
+dialog small {
+  color: #994716;
+}
+#close {
+  float: right;
+  width: 44px;
+  font-size: 30px;
+}
+
+@media (max-width: 850px), (max-aspect-ratio: 85/100) {
+  nav,
+  .hero .track {
+    display: none;
+  }
+  #menu,
+  .mobile {
+    display: block;
+  }
+  #menu {
+    width: 44px;
+    font-size: 22px;
+  }
+  .brand {
+    font-size: 15px;
+    gap: 12px;
+  }
+  i {
+    scale: 0.8;
+  }
+  #op {
+    font-size: 13px;
+    padding: 0 12px;
+    margin-left: auto;
+  }
+  #hero {
+    bottom: 17vh;
+  }
+  #explore {
+    left: var(--pad);
+    transform: none;
+    bottom: 6vh;
+  }
+  #stations {
+    overflow: auto;
+    font-size: 14px;
+  }
+  #stations button {
+    flex-shrink: 0;
+  }
+  #inspection {
+    right: var(--pad);
+    bottom: 16vh;
+  }
+  .ops {
+    overflow: auto;
+  }
+  .ops main {
+    position: relative;
+    min-height: calc(54vh + 650px);
+    background: linear-gradient(transparent 35vh, #101a20 53vh);
+  }
+  .ops canvas,
+  .ops .wash {
+    position: absolute;
+    height: 60vh;
+    top: 0;
+    z-index: -1;
+  }
+  .ops .wash {
+    background: linear-gradient(#081017 5%, #081017b8 32%, transparent 55%);
+  }
+  #identity {
+    top: 82px;
+  }
+  #identity h1 {
+    font-size: 28px;
+  }
+  #identity p {
+    font-size: 13px;
+    margin: 4px 0;
+  }
+  aside {
+    top: 54vh;
+    left: var(--pad);
+    width: auto;
+  }
+  aside p {
+    font-size: 14px;
+  }
+  footer {
+    top: calc(54vh + 380px);
+    bottom: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+@media (max-height: 540px) {
+  h1 {
+    font-size: 32px;
+  }
+  #inspection {
+    bottom: 19vh;
+  }
+  p {
+    font-size: 13px;
+    margin: 4px 0;
+  }
+  #stations {
+    bottom: 2vh;
+    padding-top: 4px;
+  }
+  #hero small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none;
+    animation: none;
+  }
+}

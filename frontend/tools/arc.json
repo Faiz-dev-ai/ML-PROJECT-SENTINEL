@@ -1,0 +1,465 @@
+{
+  "Motor_fixed": {
+    "parts": [
+      "Motor_InnerCore",
+      "Motor_CopperWindings",
+      "Motor_StatorBand_-1.30",
+      "Motor_StatorBand_-1.16",
+      "Motor_StatorBand_-1.04",
+      "Motor_StatorBand_-0.90",
+      "Motor_CastFins",
+      "Motor_WindowGuard_28",
+      "Motor_WindowGuard_52",
+      "Motor_RearCowlRim",
+      "Motor_RearCowlBack",
+      "Motor_FrontEndbell",
+      "Motor_FrontSeal",
+      "Motor_FrontBolts_Washers",
+      "Motor_FrontBolts",
+      "Motor_TerminalBox",
+      "Motor_TerminalCap",
+      "Motor_CableGland_-1.18",
+      "Motor_CableGland_-1.06"
+    ],
+    "triangles": 22212,
+    "materials": [
+      "P2A_DarkMachinedAlloy",
+      "P2A_EnameledCopper",
+      "P2A_CastGraphite",
+      "P2A_BrushedTitanium",
+      "P2A_MachinedBronze",
+      "P2A_Fastener"
+    ]
+  },
+  "Motor_rotor": {
+    "parts": [
+      "Motor_RearSpinner",
+      "Motor_FanBlades",
+      "Motor_OutputShaft"
+    ],
+    "triangles": 1296,
+    "materials": [
+      "P2A_BrushedTitanium",
+      "P2A_GroundSteel"
+    ]
+  },
+  "Coupling_rotor": {
+    "parts": [
+      "Coupling_HubL",
+      "Coupling_Sleeve",
+      "Coupling_DiscPack_-0.588",
+      "Coupling_DiscPack_-0.576",
+      "Coupling_DiscPack_-0.534",
+      "Coupling_DiscPack_-0.522",
+      "Coupling_HubR",
+      "Coupling_BoltsL_Washers",
+      "Coupling_BoltsL",
+      "Coupling_BoltsR_Washers",
+      "Coupling_BoltsR"
+    ],
+    "triangles": 9588,
+    "materials": [
+      "P2A_GroundSteel",
+      "P2A_DarkMachinedAlloy",
+      "P2A_BrushedTitanium",
+      "P2A_MachinedBronze",
+      "P2A_Fastener"
+    ]
+  },
+  "Shaft_rotor": {
+    "parts": [
+      "Shaft_RearStep",
+      "Shaft_MainBody",
+      "Shaft_SnapRing_-0.38",
+      "Shaft_SnapRing_-0.23",
+      "Shaft_SnapRing_0.02",
+      "Shaft_SnapRing_0.21",
+      "Shaft_BalanceCollar",
+      "Shaft_CollarSetPins"
+    ],
+    "triangles": 5964,
+    "materials": [
+      "P2A_GroundSteel",
+      "P2A_MachinedBronze",
+      "P2A_BrushedTitanium",
+      "P2A_Fastener"
+    ]
+  },
+  "Encoder_rotor": {
+    "parts": [
+      "Encoder_RimInner",
+      "Encoder_SlottedWheel"
+    ],
+    "triangles": 2736,
+    "materials": [
+      "P2A_DarkMachinedAlloy",
+      "P2A_GroundSteel"
+    ]
+  },
+  "Encoder_fixed": {
+    "parts": [
+      "Encoder_BridgeArm",
+      "Encoder_Readhead",
+      "Encoder_OpticDot"
+    ],
+    "triangles": 404,
+    "materials": [
+      "P2A_DarkMachinedAlloy",
+      "P2A_CastGraphiteDark",
+      "P2A_AmberIndicator"
+    ]
+  },
+  "BearingRear_fixed": {
+    "parts": [
+      "BearingRear_OuterHousing",
+      "BearingRear_TitanStrap",
+      "BearingRear_OuterRace",
+      "BearingRear_BronzeCage",
+      "BearingRear_Balls",
+      "BearingRear_SealR",
+      "BearingRear_FrontBolts",
+      "BearingRear_LubeBanjo"
+    ],
+    "triangles": 10908,
+    "materials": [
+      "P2A_CastGraphite",
+      "P2A_BrushedTitanium",
+      "P2A_GroundSteel",
+      "P2A_MachinedBronze",
+      "P2A_DarkMachinedAlloy",
+      "P2A_Fastener"
+    ]
+  },
+  "BearingRear_rotor": {
+    "parts": [
+      "BearingRear_InnerRace"
+    ],
+    "triangles": 1152,
+    "materials": [
+      "P2A_GroundSteel"
+    ]
+  },
+  "Spindle_fixed": {
+    "parts": [
+      "Spindle_MainBarrel",
+      "Spindle_HeatRing_0.295",
+      "Spindle_HeatRing_0.335",
+      "Spindle_HeatRing_0.375",
+      "Spindle_HeatRing_0.415",
+      "Spindle_HeatRing_0.455",
+      "Spindle_FrontFlange",
+      "Spindle_FlangeBolts_Washers",
+      "Spindle_FlangeBolts",
+      "Spindle_RearSealCap",
+      "Spindle_LubeManifold",
+      "Spindle_AmberBezel",
+      "Spindle_AmberIndicator",
+      "Spindle_CopperLubeLineL",
+      "Spindle_CopperLubeLineR",
+      "Spindle_NoseLabyrinth"
+    ],
+    "triangles": 18340,
+    "materials": [
+      "P2A_DarkMachinedAlloy",
+      "P2A_BrushedTitanium",
+      "P2A_MachinedBronze",
+      "P2A_Fastener",
+      "P2A_CastGraphite",
+      "P2A_AmberIndicator",
+      "P2A_EnameledCopper",
+      "P2A_GroundSteel"
+    ]
+  },
+  "Toolholder_rotor": {
+    "parts": [
+      "Toolholder_VFlange",
+      "Toolholder_GripGroove",
+      "Toolholder_Arbor"
+    ],
+    "triangles": 1908,
+    "materials": [
+      "P2A_DarkMachinedAlloy",
+      "P2A_MachinedBronze",
+      "P2A_GroundSteel"
+    ]
+  },
+  "Cutter_rotor": {
+    "parts": [
+      "Cutter_BackShoulder",
+      "Cutter_MainBody",
+      "Cutter_CenterRetention",
+      "Cutter_CenterBolts",
+      "Cutter_BronzeSeats",
+      "Cutter_CarbideInserts",
+      "Cutter_InsertScrews"
+    ],
+    "triangles": 3660,
+    "materials": [
+      "P2A_ToolSteel",
+      "P2A_GroundSteel",
+      "P2A_Fastener",
+      "P2A_MachinedBronze",
+      "P2A_CarbideInsert"
+    ]
+  },
+  "Workpiece_fixed": {
+    "parts": [
+      "Workpiece_FacedBand",
+      "Workpiece_OuterShoulder",
+      "Workpiece_FlangeStuds",
+      "Workpiece_RearBoss"
+    ],
+    "triangles": 2724,
+    "materials": [
+      "P2A_WorkpieceAlloy",
+      "P2A_DarkMachinedAlloy",
+      "P2A_BrushedTitanium"
+    ]
+  },
+  "Fixture_fixed": {
+    "parts": [
+      "Fixture_ChuckBody",
+      "Fixture_ChuckTrimRing",
+      "Fixture_ClampJaws",
+      "Fixture_TombstoneCore",
+      "Fixture_Gusset_L",
+      "Fixture_Gusset_R",
+      "Fixture_TSlotPlaten",
+      "Fixture_GuideRail_-0.24",
+      "Fixture_GuideRail_0.24",
+      "Fixture_PlatenBolts"
+    ],
+    "triangles": 3044,
+    "materials": [
+      "P2A_CastGraphite",
+      "P2A_BrushedTitanium",
+      "P2A_GroundSteel",
+      "P2A_DarkMachinedAlloy",
+      "P2A_Fastener"
+    ]
+  },
+  "Frame_fixed": {
+    "parts": [
+      "ARC_InnerCoreWeb",
+      "ARC_OuterFlange",
+      "ARC_InnerFlange",
+      "ARC_TitaniumInnerChord",
+      "ARC_TitaniumOuterChord",
+      "ARC_WebRib_0.14",
+      "ARC_WebRib_0.22",
+      "ARC_WebRib_0.30",
+      "ARC_WebRib_0.38",
+      "ARC_WebRib_0.46",
+      "ARC_WebRib_0.54",
+      "ARC_WebRib_0.62",
+      "ARC_WebRib_0.70",
+      "ARC_WebRib_0.78",
+      "ARC_WebRib_0.86",
+      "ARC_DriveHaunch",
+      "ARC_DriveSkidPlate",
+      "ARC_DriveTitanEdge",
+      "ARC_DriveFloorBolts",
+      "ARC_WorkAnvil",
+      "ARC_WorkSkidPlate",
+      "ARC_WorkTitanEdge",
+      "ARC_WorkFloorBolts",
+      "ARC_FloorTensionSpine",
+      "ARC_FloorTensionRod",
+      "ARC_MotorSweptKnee",
+      "ARC_MotorSaddleBridge",
+      "ARC_MotorClampCollarR",
+      "ARC_MotorClampCollarF",
+      "ARC_RearBearingYoke",
+      "ARC_RearBearingBridge",
+      "ARC_RearBearingSeat",
+      "ARC_FrontSpindleYoke",
+      "ARC_FrontSpindleBridge",
+      "ARC_FrontSpindleCollar",
+      "ARC_PlatenSubframe",
+      "ARC_TombstoneTie",
+      "ARC_BraidedCable_Main",
+      "ARC_BraidedCable_Aux",
+      "ARC_CableClamp_1.38",
+      "ARC_CableClamp_1.05"
+    ],
+    "triangles": 95468,
+    "materials": [
+      "P2A_CastGraphiteDark",
+      "P2A_CastGraphite",
+      "P2A_BrushedTitanium",
+      "P2A_Fastener",
+      "P2A_DarkMachinedAlloy",
+      "P2A_BraidedConduit",
+      "P2A_MachinedBronze"
+    ]
+  },
+  "Hall_fixed": {
+    "parts": [
+      "Arch_FloorMain",
+      "Arch_MetrologyPad",
+      "Arch_FloorJointX_-6.4",
+      "Arch_FloorJointX_-3.2",
+      "Arch_FloorJointX_3.2",
+      "Arch_FloorJointX_6.4",
+      "Arch_FloorJointY_-3.6",
+      "Arch_FloorJointY_2.4",
+      "Arch_FloorJointY_5.4",
+      "Arch_DatumRail_Front",
+      "Arch_DatumRail_Back",
+      "Arch_DatumTick_0",
+      "Arch_DatumTick_1",
+      "Arch_DatumTick_2",
+      "Arch_DatumTick_3",
+      "Arch_DatumTick_4",
+      "Arch_DatumTick_5",
+      "Arch_DatumTick_6",
+      "Arch_ServiceTrench_Void",
+      "Arch_ServiceTrench_EdgeF",
+      "Arch_ServiceTrench_EdgeB",
+      "Arch_GrateSlat_0",
+      "Arch_GrateSlat_1",
+      "Arch_GrateSlat_2",
+      "Arch_GrateSlat_3",
+      "Arch_GrateSlat_4",
+      "Arch_GrateSlat_5",
+      "Arch_GrateSlat_6",
+      "Arch_GrateSlat_7",
+      "Arch_GrateSlat_8",
+      "Arch_GrateSlat_9",
+      "Arch_GrateSlat_10",
+      "Arch_GrateSlat_11",
+      "Arch_GrateSlat_12",
+      "Arch_GrateSlat_13",
+      "Arch_GrateSlat_14",
+      "Arch_GrateSlat_15",
+      "Arch_GrateSlat_16",
+      "Arch_GrateSlat_17",
+      "Arch_GrateSlat_18",
+      "Arch_GrateSlat_19",
+      "Arch_GrateSlat_20",
+      "Arch_GrateSlat_21",
+      "Arch_GrateSlat_22",
+      "Arch_GrateSlat_23",
+      "Arch_GrateSlat_24",
+      "Arch_GrateSlat_25",
+      "Arch_GrateSlat_26",
+      "Arch_GrateSlat_27",
+      "Arch_GrateSlat_28",
+      "Arch_GrateSlat_29",
+      "Arch_GrateSlat_30",
+      "Arch_GrateSlat_31",
+      "Arch_GrateSlat_32",
+      "Arch_GrateSlat_33",
+      "Arch_GrateSlat_34",
+      "Arch_GrateSlat_35",
+      "Arch_GrateSlat_36",
+      "Arch_GrateSlat_37",
+      "Arch_GrateSlat_38",
+      "Arch_GrateSlat_39",
+      "Arch_GrateSlat_40",
+      "Arch_GrateSlat_41",
+      "Arch_GrateSlat_42",
+      "Arch_GrateSlat_43",
+      "Arch_GrateSlat_44",
+      "Arch_GrateSlat_45",
+      "Arch_GrateSlat_46",
+      "Arch_GrateSlat_47",
+      "Arch_GrateSlat_48",
+      "Arch_GrateSlat_49",
+      "Arch_GrateSlat_50",
+      "Arch_Conduit_Bronze",
+      "Arch_Conduit_Steel1",
+      "Arch_RearWall_Petrol",
+      "Arch_RearWainscot",
+      "Arch_RearPier_0",
+      "Arch_PierBronze_0",
+      "Arch_RearPier_1",
+      "Arch_PierBronze_1",
+      "Arch_RearPier_2",
+      "Arch_PierBronze_2",
+      "Arch_RearPier_3",
+      "Arch_PierBronze_3",
+      "Arch_RearPier_4",
+      "Arch_PierBronze_4",
+      "Arch_RearPier_5",
+      "Arch_PierBronze_5",
+      "Arch_RearTransom",
+      "Arch_DaylightAperture_Rear",
+      "Arch_RearMullionV_-5.32",
+      "Arch_RearMullionV_-4.42",
+      "Arch_RearMullionH_2.35",
+      "Arch_RearMullionH_3.85",
+      "Arch_RearMullionH_5.35",
+      "Arch_Mezz_Deck",
+      "Arch_Mezz_Handrail",
+      "Arch_Mezz_Midrail",
+      "Arch_Mezz_Post_0",
+      "Arch_Mezz_Post_1",
+      "Arch_Mezz_Post_2",
+      "Arch_Mezz_Post_3",
+      "Arch_Mezz_Post_4",
+      "Arch_Mezz_Post_5",
+      "Arch_Mezz_Post_6",
+      "Arch_Mezz_Post_7",
+      "Arch_Mezz_Post_8",
+      "Arch_Mezz_Post_9",
+      "Arch_Mezz_Post_10",
+      "Arch_Mezz_Post_11",
+      "Arch_Mezz_Post_12",
+      "Arch_Mezz_Post_13",
+      "Arch_Mezz_Post_14",
+      "Arch_Mezz_GlassPanel",
+      "Arch_StatusBeacon_Mount",
+      "Arch_StatusBeacon_Amber",
+      "Arch_LeftWall_Lower",
+      "Arch_LeftWall_Upper",
+      "Arch_LeftDaylightGlow",
+      "Arch_LeftFin_-4.8",
+      "Arch_LeftFinTrim_-4.8",
+      "Arch_LeftFin_-2.4",
+      "Arch_LeftFinTrim_-2.4",
+      "Arch_LeftFin_0.0",
+      "Arch_LeftFinTrim_0.0",
+      "Arch_LeftFin_2.4",
+      "Arch_LeftFinTrim_2.4",
+      "Arch_LeftFin_4.8",
+      "Arch_LeftFinTrim_4.8",
+      "Arch_LeftFin_7.2",
+      "Arch_LeftFinTrim_7.2",
+      "Arch_RightWall",
+      "Arch_RightPilaster_-3.6",
+      "Arch_RightPilaster_0.4",
+      "Arch_RightPilaster_4.4",
+      "Arch_CeilingSlab",
+      "Arch_CeilingBeam_-6.6",
+      "Arch_CeilingBeam_-4.4",
+      "Arch_CeilingBeam_-2.2",
+      "Arch_CeilingBeam_0.0",
+      "Arch_CeilingBeam_2.2",
+      "Arch_CeilingBeam_4.4",
+      "Arch_CeilingBeam_6.6",
+      "Arch_SkylightSlot_-5.5",
+      "Arch_SkylightSlot_-3.3",
+      "Arch_SkylightSlot_-1.1",
+      "Arch_SkylightSlot_1.1",
+      "Arch_SkylightSlot_3.3",
+      "Arch_ForegroundFin_L",
+      "Arch_ForegroundFin_Bronze"
+    ],
+    "triangles": 3400,
+    "materials": [
+      "P2B_Floor_BasaltConcrete",
+      "P2B_Floor_MetrologyPad",
+      "P2B_Arch_SteelDark",
+      "P2B_Arch_SteelBrushed",
+      "P2B_Arch_Bronze",
+      "P2B_TrenchVoid",
+      "P2B_Arch_PetrolWall",
+      "P2B_Arch_Concrete",
+      "P2B_DaylightAperture",
+      "P2B_GlassParapet",
+      "P2B_AmberMarker",
+      "P2B_SkylightSlot"
+    ]
+  }
+}

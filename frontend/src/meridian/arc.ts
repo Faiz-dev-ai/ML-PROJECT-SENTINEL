@@ -1,0 +1,65 @@
+export type Shot = [number, number, number, number, number, number, number]
+export const arc = {
+  name: 'Meridian ARC',
+  url: '/arc.glb',
+  rotorSuffix: '_rotor',
+  shots: [
+    [-1.24, 1.26, -0.91, -0.98, 1.19, 0, 21],
+    [-0.48, 1.34, -1.55, -0.55, 1.17, 0, 24],
+    [1.04, 1.68, -2.42, -0.17, 1.13, 0, 29],
+    [1.68, 1.45, -3.92, 0.13, 0.93, 0, 34],
+  ] as Shot[],
+  stations: [
+    [
+      'Motor',
+      'Copper windings surround the rotor. Compare commanded and actual RPM to follow the drive response.',
+      -1.1,
+      -1.55,
+      1.43,
+      -1.4,
+    ],
+    [
+      'Coupling',
+      'The disc pack connects motor and shaft. Torque is available for the drive as a whole.',
+      -0.55,
+      -0.18,
+      1.36,
+      -0.94,
+    ],
+    [
+      'Shaft',
+      'Shaft power combines torque and actual speed. The encoder marks rotation, but the stream carries no absolute angle.',
+      0.03,
+      0.31,
+      1.49,
+      -0.83,
+    ],
+    [
+      'Bearings',
+      'The bearing supports the shaft. Process temperature describes the machine as a whole. Bearing temperature is unavailable.',
+      -0.11,
+      0.46,
+      1.38,
+      -0.83,
+    ],
+    [
+      'Spindle',
+      'The spindle carries the toolholder. An unloaded spindle can turn without advancing a production cycle.',
+      0.4,
+      0.03,
+      1.6,
+      -1.04,
+    ],
+    [
+      'Cutter',
+      'The inserts face the workpiece. Completed cycles track process progress. Material removal is outside the simulation.',
+      0.78,
+      1.12,
+      1.68,
+      -0.88,
+    ],
+  ] as [string, string, number, number, number, number][],
+  operation: [1.88, 1.64, -4.7, -0.56, 1.29, 0, 35] as Shot,
+  portrait: [3.84, 2.02, -4.54, 0.21, 1.05, 0, 55] as Shot,
+}
+export type Asset = typeof arc
