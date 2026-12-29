@@ -11,14 +11,15 @@ import { ContextEmpty, Feedback } from './shared'
 
 type Confirmation = { heading: string; detail: string; label: string; action: () => Promise<unknown>; success: string; reset?: boolean }
 
-function Scenario({ generation }: { generation: string }) {
+export function Scenario({ generation, selected }: { generation: string; selected?: string | null }) {
   const machines = useLive(s => s.state?.machines)
   const op = useOperation()
   const [params] = useSearchParams()
   const [id, setId] = useState(() => params.get('machine') ?? '')
   const [confirm, setConfirm] = useState<Confirmation>()
   const [validation, setValidation] = useState('')
-  const machine = machines?.find(m => m.machine_id === id) ?? machines?.[0]
+  const machine = selected === undefined ? machines?.find(m => m.machine_id === id) ?? machines?.[0]
+    : machines?.find(m => m.machine_id === selected)
   const canMaintain = !!machine && ['OFFLINE', 'FAILED'].includes(machine.lifecycle) && machine.actual_rpm === 0
   function fault(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -44,7 +45,7 @@ function Scenario({ generation }: { generation: string }) {
       action: () => api.maintenance(machine.machine_id, result.data, generation), success: 'Maintenance request accepted.' })
   }
   return <Panel title="Faults and maintenance" meta={<FlaskConical size={18} className="quiet" aria-hidden="true" />}>
-    <label className="inline-field"><span>Scenario machine</span><select value={machine?.machine_id ?? ''} disabled={!machines?.length || op.busy || !!confirm}
+    <label className="inline-field"><span>Scenario machine</span><select value={machine?.machine_id ?? ''} disabled={selected !== undefined || !machines?.length || op.busy || !!confirm}
       onChange={e => setId(e.target.value)}>{machines?.map(m => <option key={m.machine_id} value={m.machine_id}>{machineLabel(m.machine_id)}</option>)}</select></label>
     <div className="scenario-grid">
       <form className="form-stack" onSubmit={fault}>

@@ -12,6 +12,7 @@ const Intelligence = lazy(() => import('../features/intelligence'))
 const Simulation = lazy(() => import('../features/simulation'))
 const History = lazy(() => import('../features/history'))
 const Factory = lazy(() => import('../features/factory'))
+const Meridian = lazy(() => import('../meridian/live'))
 const Experiments = lazy(() => import('../features/experiments'))
 const workspace = [
   { to: '/', label: 'Factory', icon: Box },
@@ -90,6 +91,7 @@ export function App() {
     window.scrollTo(0, 0)
     main.current?.focus({ preventScroll: true })
   }, [location.pathname])
+  if (location.pathname === '/meridian') return <Suspense fallback={<p role="status">Opening Meridian…</p>}><Meridian /></Suspense>
   return <div className="layout">
     <a href="#workspace" className="skip-link" onClick={e => { e.preventDefault(); main.current?.focus() }}>Skip to content</a>
     <aside className="sidebar">

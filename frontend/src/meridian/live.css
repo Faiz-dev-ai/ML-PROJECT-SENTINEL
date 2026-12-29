@@ -1,0 +1,24 @@
+.meridian-live{position:relative;min-height:100dvh;background:#10191e;color:#f6f0e6;font-family:'Manrope Variable',sans-serif;overflow:hidden}
+.meridian-live>canvas,.meridian-static,.meridian-shade{position:absolute;top:0;left:0;width:100%;height:100dvh}
+.meridian-live>canvas{z-index:0}.meridian-static{background:center/cover url('/arc-static.jpg');padding:8rem 4vw}
+.meridian-shade{pointer-events:none;background:linear-gradient(#081118cf,transparent 28%,transparent 65%,#081118d9)}
+.meridian-live button,.meridian-live a{cursor:pointer}.meridian-head,.meridian-title,.meridian-transport,.meridian-stations,.meridian-workspace,.meridian-render{position:relative;z-index:1}
+.meridian-head{display:flex;align-items:center;justify-content:space-between;padding:1.6rem 4vw;border-bottom:1px solid #f6f0e644}
+.meridian-head nav{display:flex;gap:2rem}.meridian-head a{color:inherit;text-decoration:none}.meridian-brand{font-weight:850;letter-spacing:.1em}
+.meridian-head button,.meridian-transport button,.meridian-stations button,.meridian-live-heading button{border:1px solid #f6f0e66b;background:#111c24a6;color:inherit;border-radius:3rem;padding:.7rem 1rem;min-height:44px}
+.meridian-head button:hover,.meridian-transport button:hover,.meridian-stations button:hover,.meridian-live-heading button:hover{background:#e9a56f;color:#14202a}
+.meridian-title{position:absolute;left:4vw;bottom:15vh;max-width:480px;text-shadow:0 2px 24px #071016}
+.meridian-title small,.meridian-live-heading small{color:#e9a56f;letter-spacing:.15em;text-transform:uppercase;font:12px 'IBM Plex Mono',monospace}
+.meridian-title h1,.meridian-live-heading h1{font-size:clamp(3rem,6vw,6rem);font-weight:500;letter-spacing:-.06em;margin:.3em 0}.meridian-title p{font-size:1rem;line-height:1.6}
+.meridian-transport,.meridian-stations{position:absolute;bottom:4vh;left:4vw;right:4vw;display:flex;gap:1rem;align-items:center}
+.meridian-transport progress{width:12vw;accent-color:#e9a56f}.meridian-stations{justify-content:space-between;overflow-x:auto}
+.meridian-stations button[aria-pressed=true],.meridian-fleet[aria-pressed=true]{border-color:#e9a56f;color:#e9a56f}
+.meridian-workspace{padding:2rem 4vw 4rem;min-height:110vh}.meridian-live-heading{min-height:48vh}.meridian-live-heading h1{font-size:clamp(2.5rem,4vw,4.5rem)}
+.meridian-live-panels{background:#10191eea;padding:1.5rem;display:grid;gap:1.5rem;grid-template-columns:minmax(200px,1fr) minmax(280px,2fr)}
+.meridian-live-panels>.factory-context,.meridian-live-panels>.panel{grid-column:1/-1}.meridian-live-panels .factory-playback{grid-column:2}
+.meridian-fleet{display:flex;align-items:center;justify-content:space-between;width:100%;padding:.85rem;border:1px solid #ffffff44;background:#16262e;color:#fff;min-height:48px;text-align:left}
+.meridian-fleet span{font:12px 'IBM Plex Mono',monospace}.meridian-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:#30414b;margin-top:1rem}
+.meridian-rail div{background:#10202a;padding:1rem}.meridian-rail span{display:block;color:#bec8ce;font-size:.8rem}.meridian-rail strong{display:block;font:1.3rem 'IBM Plex Mono',monospace;margin-top:.5rem}
+.meridian-stale{background:#754024;color:#fff;padding:.8rem}.meridian-render{position:absolute;bottom:0;right:1rem;font:11px 'IBM Plex Mono',monospace;color:#adb6bd}
+@media(max-width:850px){.meridian-head nav{display:none}.meridian-head{padding:1rem 4vw}.meridian-title{bottom:16vh}.meridian-transport{flex-wrap:wrap}.meridian-transport progress{width:15vw}.meridian-stations{gap:.5rem}.meridian-live-heading{min-height:48vh}.meridian-live-panels{display:block;padding:.8rem}.meridian-live-panels>*{margin:1rem 0}.meridian-rail{grid-template-columns:repeat(2,minmax(0,1fr))}.meridian-fleet span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.meridian-live *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
